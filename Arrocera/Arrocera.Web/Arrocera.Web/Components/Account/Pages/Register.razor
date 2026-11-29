@@ -9,7 +9,6 @@
 
 @inject UserManager<ApplicationUser> UserManager
 @inject IUserStore<ApplicationUser> UserStore
-@inject SignInManager<ApplicationUser> SignInManager
 @inject IEmailSender<ApplicationUser> EmailSender
 @inject ILogger<Register> Logger
 @inject NavigationManager NavigationManager
@@ -90,7 +89,7 @@
 
         <StatusMessage Message="@Message" />
 
-        <EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" FormName="register">
+        <EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" FormName="register" Enhance>
             <DataAnnotationsValidator />
             <ValidationSummary class="text-danger small mb-3" role="alert" />
 
@@ -153,14 +152,6 @@
             <button type="submit" class="w-100 btn btn-arrocera mb-3">
                 Registrarse
             </button>
-
-            @*<div class="text-center">
-                <a href="@(NavigationManager.GetUriWithQueryParameters("/", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl }))"
-                   class="small text-decoration-none"
-                   style="color: #11184A;">
-                    ¿Ya tienes una cuenta? Inicia sesión
-                </a>
-            </div>*@
         </EditForm>
     </div>
 </div>
@@ -213,17 +204,7 @@
 
         await EmailSender.SendConfirmationLinkAsync(user, Input.Email, HtmlEncoder.Default.Encode(callbackUrl));
 
-        if (UserManager.Options.SignIn.RequireConfirmedAccount)
-        {
-            RedirectManager.RedirectTo(
-                "Account/Manage",
-                new() { ["email"] = Input.Email, ["returnUrl"] = ReturnUrl });
-        }
-        else
-        {
-            await SignInManager.SignInAsync(user, isPersistent: false);
-            RedirectManager.RedirectTo("Account/Manage");
-        }
+        RedirectManager.RedirectTo("Account/Users");
     }
 
     private ApplicationUser CreateUser()
