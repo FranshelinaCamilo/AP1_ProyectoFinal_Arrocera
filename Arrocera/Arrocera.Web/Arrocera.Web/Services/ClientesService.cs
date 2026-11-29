@@ -10,10 +10,6 @@ public class ClientesService(IDbContextFactory<ApplicationDbContext> contextFact
 {
     public async Task<Result> Guardar(Clientes cliente)
     {
-        cliente.Nombre = cliente.Nombre.Trim();
-        cliente.Rnc = cliente.Rnc.Trim();
-        cliente.Telefono = string.IsNullOrWhiteSpace(cliente.Telefono) ? null : cliente.Telefono.Trim();
-
         if (!await Existe(cliente.ClienteId))
         {
             if (await ExisteRnc(cliente.Rnc))
