@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 .arrocera-card {
+=======
+﻿.arrocera-card {
+>>>>>>> origin/main
     border: 1.5px solid #94a3b8;
     border-radius: 14px;
     overflow: hidden;
@@ -10,11 +14,33 @@
     color: #06093D;
 }
 
+<<<<<<< HEAD
+=======
+.arrocera-table-scroll {
+    max-height: 420px;
+    overflow-y: auto;
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+    .arrocera-table-scroll ::deep thead th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background-color: #f8fafc;
+        box-shadow: inset 0 -1px 0 #cbd5e1;
+    }
+
+>>>>>>> origin/main
 .btn-navy {
     background-color: #0A0C2E;
     border-color: #0A0C2E;
     color: #ffffff;
+<<<<<<< HEAD
     font-weight: 600;
+=======
+>>>>>>> origin/main
 }
 
     .btn-navy:hover,
@@ -27,7 +53,10 @@
 .btn-outline-navy {
     border-color: #0A0C2E;
     color: #0A0C2E;
+<<<<<<< HEAD
     font-weight: 600;
+=======
+>>>>>>> origin/main
 }
 
     .btn-outline-navy:hover,
@@ -67,7 +96,10 @@
     color: #991b1b;
     border: 1px solid #fca5a5;
 }
+<<<<<<< HEAD
 
 ::deep table.quickgrid th {
     color: #06093D;
 }
+=======
+>>>>>>> origin/main
