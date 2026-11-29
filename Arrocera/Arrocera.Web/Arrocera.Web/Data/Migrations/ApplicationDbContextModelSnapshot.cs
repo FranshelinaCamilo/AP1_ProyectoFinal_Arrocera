@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129210849_PruebaLaboratorio";
+    public override string LastMigrationId => "20261129220835_Pruebas";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -210,35 +210,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Observaciones");
             });
 
-        modelBuilder.Entity("Arrocera.Web.Models.PruebaLaboratorioDetalle", b =>
-            {
-                var id = b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
-
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
-
-                b.Property<double>("Cantidad")
-                    .HasColumnType("float");
-
-                b.Property<int>("ObservacionId")
-                    .HasColumnType("int");
-
-                b.Property<int>("PruebaLaboratorioId")
-                    .HasColumnType("int");
-
-                b.Property<double>("Total")
-                    .HasColumnType("float");
-
-                b.HasKey("Id");
-
-                b.HasIndex("ObservacionId");
-
-                b.HasIndex("PruebaLaboratorioId");
-
-                b.ToTable("PruebaLaboratorioDetalle");
-            });
-
         modelBuilder.Entity("Arrocera.Web.Models.PruebasLaboratorio", b =>
             {
                 var pruebaLaboratorioId = b.Property<int>("PruebaLaboratorioId")
@@ -321,6 +292,35 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("TicketPesajeId");
 
                 b.ToTable("PruebasLaboratorio");
+            });
+
+        modelBuilder.Entity("Arrocera.Web.Models.PruebasLaboratorioDetalle", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<double>("Cantidad")
+                    .HasColumnType("float");
+
+                b.Property<int>("ObservacionId")
+                    .HasColumnType("int");
+
+                b.Property<int>("PruebaLaboratorioId")
+                    .HasColumnType("int");
+
+                b.Property<double>("Total")
+                    .HasColumnType("float");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ObservacionId");
+
+                b.HasIndex("PruebaLaboratorioId");
+
+                b.ToTable("PruebasLaboratorioDetalle");
             });
 
         modelBuilder.Entity("Arrocera.Web.Models.TicketsPesaje", b =>
@@ -598,25 +598,6 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUserTokens");
             });
 
-        modelBuilder.Entity("Arrocera.Web.Models.PruebaLaboratorioDetalle", b =>
-            {
-                b.HasOne("Arrocera.Web.Models.Observaciones", "Observacion")
-                    .WithMany()
-                    .HasForeignKey("ObservacionId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.HasOne("Arrocera.Web.Models.PruebasLaboratorio", "PruebaLaboratorio")
-                    .WithMany("PruebaLaboratorioDetalle")
-                    .HasForeignKey("PruebaLaboratorioId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-
-                b.Navigation("Observacion");
-
-                b.Navigation("PruebaLaboratorio");
-            });
-
         modelBuilder.Entity("Arrocera.Web.Models.PruebasLaboratorio", b =>
             {
                 b.HasOne("Arrocera.Web.Data.ApplicationUser", "Analista")
@@ -642,6 +623,25 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("CategoriaArroz");
 
                 b.Navigation("TicketPesaje");
+            });
+
+        modelBuilder.Entity("Arrocera.Web.Models.PruebasLaboratorioDetalle", b =>
+            {
+                b.HasOne("Arrocera.Web.Models.Observaciones", "Observacion")
+                    .WithMany()
+                    .HasForeignKey("ObservacionId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Arrocera.Web.Models.PruebasLaboratorio", "PruebaLaboratorio")
+                    .WithMany("PruebasLaboratorioDetalle")
+                    .HasForeignKey("PruebaLaboratorioId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Observacion");
+
+                b.Navigation("PruebaLaboratorio");
             });
 
         modelBuilder.Entity("Arrocera.Web.Models.TicketsPesaje", b =>
@@ -733,7 +733,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Arrocera.Web.Models.PruebasLaboratorio", b =>
             {
-                b.Navigation("PruebaLaboratorioDetalle");
+                b.Navigation("PruebasLaboratorioDetalle");
             });
 #pragma warning restore 612, 618
     }

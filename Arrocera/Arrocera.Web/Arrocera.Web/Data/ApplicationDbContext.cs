@@ -12,5 +12,5 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<CategoriasArroz> CategoriasArroz { get; set; } = null!;
     public DbSet<TicketsPesaje> TicketsPesaje { get; set; } = null!;
     public DbSet<PruebasLaboratorio> PruebasLaboratorio { get; set; } = null!;
-    public DbSet<PruebaLaboratorioDetalle> PruebaLaboratorioDetalle { get; set; } = null!;
+    public DbSet<PruebasLaboratorioDetalle> PruebasLaboratorioDetalle { get; set; } = null!;
 }
