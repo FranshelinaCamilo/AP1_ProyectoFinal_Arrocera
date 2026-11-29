@@ -18,6 +18,7 @@ builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuth
 builder.Services.AddScoped<VariedadesService>();
 builder.Services.AddScoped<CategoriasArrozService>();
 builder.Services.AddScoped<TicketsPesajeService>();
+builder.Services.AddScoped<PruebasLaboratorioService>();
 
 builder.Services.AddAuthentication(options =>
     {
