@@ -1,0 +1,164 @@
+﻿@page "/Observaciones/Modificar/{ObservacionId:int}"
+@layout MainLayout
+@rendermode InteractiveServer
+
+@attribute [Authorize(Roles = "Administrador")]
+@inject ObservacionesService observacionesService
+@inject ToastService toastService
+@inject NavigationManager navigationManager
+
+<PageTitle>Editar Observaci&oacute;n - Arrocera Duarte SRL</PageTitle>
+
+<EditForm Model="Observacion" OnValidSubmit="Modificar">
+    <DataAnnotationsValidator />
+
+    <div class="container mt-4 mb-5">
+        <div class="card shadow-lg observacion-card">
+            <div class="card-header observacion-card-header text-center py-3">
+                <h5 class="card-title mb-0 fw-bold">Editar Observaci&oacute;n</h5>
+            </div>
+
+            <div class="card-body px-4 py-4">
+                <div class="mb-3">
+                    <label class="form-label"><strong>Nombre</strong></label>
+                    <InputText class="form-control" @bind-Value="Observacion.Nombre" placeholder="Ej. Humedad, Grano dañado, Impurezas" />
+                    <ValidationMessage For="() => Observacion.Nombre" class="text-danger small" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label"><strong>Unidad de medida</strong></label>
+                    <InputText class="form-control" @bind-Value="Observacion.UnidadMedida" placeholder="Ej. %, g, ppm" />
+                    <ValidationMessage For="() => Observacion.UnidadMedida" class="text-danger small" />
+                </div>
+
+                <div class="form-check mt-3">
+                    <InputCheckbox class="form-check-input" id="observacionActivaEdit" @bind-Value="Observacion.Activo" />
+                    <label class="form-check-label fw-semibold" for="observacionActivaEdit">Activo</label>
+                </div>
+            </div>
+
+            <div class="card-footer text-center py-3 bg-light">
+                <a href="/Observaciones" class="btn btn-secondary me-2">
+                    <span class="bi bi-arrow-left me-1"></span> Volver
+                </a>
+                <button type="submit" class="btn btn-navy me-2" disabled="@isBusy">
+                    <span class="bi bi-floppy me-1"></span> Guardar
+                </button>
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalEliminar" disabled="@isBusy">
+                    <span class="bi bi-trash me-1"></span> Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+<div class="modal" id="modalEliminar" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Eliminaci&oacute;n</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                @if (Observacion != null)
+                {
+                    <p>¿Est&aacute; seguro que desea eliminar la observaci&oacute;n <strong>@Observacion.Nombre</strong>?</p>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-navy" data-bs-dismiss="modal" @onclick="Eliminar">
+                    Confirmar
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int ObservacionId { get; set; }
+
+    private Observaciones Observacion = new Observaciones();
+    private bool isBusy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await observacionesService.Buscar(ObservacionId);
+
+        result.OnSuccess(o =>
+        {
+            if (o is not null)
+            {
+                Observacion = o;
+            }
+        });
+        result.OnFailure(() =>
+        {
+            toastService.ShowError("No se encontró la observación solicitada.");
+            navigationManager.NavigateTo("/Observaciones");
+        });
+    }
+
+    private async Task Modificar()
+    {
+        if (isBusy)
+            return;
+
+        isBusy = true;
+
+        try
+        {
+            Observacion.Nombre = Observacion.Nombre.Trim();
+            Observacion.UnidadMedida = Observacion.UnidadMedida.Trim();
+            Observacion.UpdatedAt = DateTime.UtcNow;
+
+            var resultModificado = await observacionesService.Guardar(Observacion);
+
+            resultModificado.OnSuccess(() =>
+            {
+                toastService.ShowSuccess("Observación modificada correctamente.");
+                navigationManager.NavigateTo("/Observaciones");
+            });
+
+            resultModificado.OnFailure(() =>
+            {
+                toastService.ShowError("Error al modificar la observación.");
+            });
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task Eliminar()
+    {
+        if (isBusy)
+            return;
+
+        isBusy = true;
+
+        try
+        {
+            var resultEliminado = await observacionesService.Eliminar(Observacion.ObservacionId);
+
+            resultEliminado.OnSuccess(() =>
+            {
+                toastService.ShowSuccess("Observación eliminada correctamente.");
+                navigationManager.NavigateTo("/Observaciones");
+            });
+
+            resultEliminado.OnFailure(() =>
+            {
+                toastService.ShowError("Error al eliminar la observación.");
+            });
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+}
