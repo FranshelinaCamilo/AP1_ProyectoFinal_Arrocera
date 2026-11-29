@@ -3,6 +3,7 @@
 
 @attribute [Authorize(Roles = "Administrador")]
 @inject ClientesService clientesService
+@inject ToastService toastService
 
 <PageTitle>Registro de Clientes - Arrocera Duarte SRL</PageTitle>
 
@@ -22,15 +23,15 @@
                 </div>
 
                 <div class="col-md-4 col-sm-6">
-                    <label class="col-form-label"><strong>B&uacute;squeda</strong></label>
+                    <label class="col-form-label"><strong>Búsqueda</strong></label>
                 </div>
             </div>
 
             <div class="row align-items-center g-2">
                 <div class="col-md-3 col-sm-6">
                     <InputSelect class="form-select" @bind-Value="Filtro">
-                        <option value="" selected disabled>Elija una opci&oacute;n</option>
-                        <option value="Todos">Todos</option>
+                        <option value="" selected disabled>Elija una opción</option>
+                        <option value="Todos">Todos los clientes</option>
                         <option value="Id">Id</option>
                         <option value="Nombre">Nombre</option>
                         <option value="Rnc">RNC</option>
@@ -39,7 +40,11 @@
 
                 <div class="col-md-4 col-sm-6">
                     <div class="input-group">
-                        <input class="form-control" @bind="ValorFiltro" @bind:event="oninput" placeholder="Buscar" />
+                        <input class="form-control"
+                               @bind="ValorFiltro"
+                               @bind:event="oninput"
+                               @onkeydown="OnInputKeyDown"
+                               placeholder="Buscar..." />
                         <button type="button" class="btn btn-outline-navy bi bi-search" @onclick="Buscar" title="Buscar"></button>
                     </div>
                 </div>
@@ -55,7 +60,7 @@
                     }
                     else
                     {
-                        <p class="mb-0 fw-semibold">No se encontraron clientes que coincidan con la b&uacute;squeda.</p>
+                        <p class="mb-0 fw-semibold">No se encontraron clientes que coincidan con la búsqueda.</p>
                     }
                 </div>
             }
@@ -66,7 +71,7 @@
                         <PropertyColumn Property="@(c => c.ClienteId)" Title="Id" Sortable="true" />
                         <PropertyColumn Property="@(c => c.Nombre)" Title="Nombre" Sortable="true" Align="Align.Left" />
                         <PropertyColumn Property="@(c => c.Rnc)" Title="RNC" Sortable="true" Align="Align.Left" />
-                        <TemplateColumn Title="Tel&eacute;fono" Sortable="true" SortBy="@(GridSort<Clientes>.ByAscending(c => c.Telefono ?? string.Empty))">
+                        <TemplateColumn Title="Teléfono" Sortable="true" SortBy="@(GridSort<Clientes>.ByAscending(c => c.Telefono ?? string.Empty))">
                             @(string.IsNullOrWhiteSpace(context.Telefono) ? "—" : context.Telefono)
                         </TemplateColumn>
                         <TemplateColumn Title="Estado" Sortable="true" SortBy="@(GridSort<Clientes>.ByDescending(c => c.Activo))">
@@ -105,25 +110,40 @@
         await CargarClientesAsync(c => true);
     }
 
+    private async Task OnInputKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await Buscar();
+        }
+    }
+
     private async Task Buscar()
     {
-        if (string.IsNullOrWhiteSpace(ValorFiltro) || Filtro == "Todos" && string.IsNullOrWhiteSpace(ValorFiltro))
+        if (Filtro == "Todos")
         {
+            ValorFiltro = string.Empty;
             await CargarClientesAsync(c => true);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(ValorFiltro))
+        {
+            toastService.ShowError("Ingrese un término de búsqueda para filtrar.");
+            await CargarClientesAsync(c => true);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(Filtro))
+        {
+            toastService.ShowError("Debe seleccionar un filtro de búsqueda.");
             return;
         }
 
         var termino = ValorFiltro.Trim();
         var terminoLower = termino.ToLower();
 
-        if (Filtro == "Todos")
-        {
-            await CargarClientesAsync(c =>
-                c.ClienteId.ToString().Contains(termino) ||
-                c.Nombre.ToLower().Contains(terminoLower) ||
-                c.Rnc.ToLower().Contains(terminoLower));
-        }
-        else if (Filtro == "Id")
+        if (Filtro == "Id")
         {
             await CargarClientesAsync(c => c.ClienteId.ToString().Contains(termino));
         }
@@ -131,9 +151,19 @@
         {
             await CargarClientesAsync(c => c.Rnc.ToLower().Contains(terminoLower));
         }
-        else
+        else if (Filtro == "Nombre")
         {
             await CargarClientesAsync(c => c.Nombre.ToLower().Contains(terminoLower));
+        }
+        else
+        {
+            toastService.ShowError("Debe seleccionar un filtro de búsqueda válido.");
+            return;
+        }
+
+        if (ListaClientes.Count == 0)
+        {
+            toastService.ShowError("No se encontraron clientes con los criterios indicados.");
         }
     }
 
@@ -142,11 +172,14 @@
         var result = await clientesService.GetList(predicado);
         result.OnSuccess(lista =>
         {
-            if (lista is not null)
-            {
-                ListaClientes = lista;
-                itemsQueryable = ListaClientes.AsQueryable();
-            }
+            ListaClientes = lista ?? new List<Clientes>();
+            itemsQueryable = ListaClientes.AsQueryable();
+        });
+        result.OnFailure(error =>
+        {
+            ListaClientes = new List<Clientes>();
+            itemsQueryable = Enumerable.Empty<Clientes>().AsQueryable();
+            toastService.ShowError(error.Description);
         });
     }
 }

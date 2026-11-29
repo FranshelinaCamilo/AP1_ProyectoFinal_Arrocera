@@ -7,6 +7,7 @@
 
 @inject UsuariosService usuariosService
 @inject AuthenticationStateProvider AuthenticationStateProvider
+@inject ToastService toastService
 
 <PageTitle>Usuarios - Arrocera Duarte SRL</PageTitle>
 
@@ -38,14 +39,14 @@
                 </div>
 
                 <div class="col-md-4 col-sm-6">
-                    <label class="col-form-label"><strong>B&uacute;squeda</strong></label>
+                    <label class="col-form-label"><strong>Búsqueda</strong></label>
                 </div>
             </div>
 
             <div class="row align-items-center g-2">
                 <div class="col-md-3 col-sm-6">
                     <InputSelect class="form-select" @bind-Value="filtro">
-                        <option value="Todos">Todos los campos</option>
+                        <option value="Todos">Todos los usuarios</option>
                         <option value="Nombre">Nombre</option>
                         <option value="Correo">Correo</option>
                         <option value="Cargo">Cargo</option>
@@ -56,9 +57,10 @@
                     <div class="input-group">
                         <input type="text"
                                class="form-control"
-                               placeholder="Buscar"
+                               placeholder="Buscar..."
                                @bind="searchTerm"
-                               @bind:event="oninput" />
+                               @bind:event="oninput"
+                               @onkeydown="OnInputKeyDown" />
                         <button type="button"
                                 class="btn btn-outline-navy bi bi-search"
                                 @onclick="Buscar"
@@ -83,7 +85,7 @@
                     }
                     else
                     {
-                        <p class="mb-0 fw-semibold">No se encontraron usuarios que coincidan con la b&uacute;squeda.</p>
+                        <p class="mb-0 fw-semibold">No se encontraron usuarios que coincidan con la búsqueda.</p>
                     }
                 </div>
             }
@@ -109,7 +111,7 @@
                                     </span>
                                     @if (EsUsuarioActual(context))
                                     {
-                                        <span class="badge-sesion">Tu sesi&oacute;n</span>
+                                        <span class="badge-sesion">Tu sesión</span>
                                     }
                                 </div>
                             </div>
@@ -171,7 +173,7 @@
 @code {
     private List<ApplicationUser> users = new();
     private List<ApplicationUser> filteredUsers = new();
-    private IQueryable<ApplicationUser>? filteredUsersQueryable;
+    private IQueryable<ApplicationUser> filteredUsersQueryable = Enumerable.Empty<ApplicationUser>().AsQueryable();
 
     private string filtro = "Todos";
     private string searchTerm = string.Empty;
@@ -187,15 +189,45 @@
         await ActualizarUsuarioActualAsync();
 
         var result = await usuariosService.GetList(u => true);
-        result.OnSuccess(lista => users = lista);
+        result.OnSuccess(lista => users = lista ?? new List<ApplicationUser>());
+        result.OnFailure(error =>
+        {
+            users = new List<ApplicationUser>();
+            toastService.ShowError(error.Description);
+        });
 
         AplicarFiltro();
         isLoading = false;
     }
 
-    private void Buscar() => AplicarFiltro();
+    private async Task OnInputKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            Buscar();
+            await Task.CompletedTask;
+        }
+    }
 
-    private void AplicarFiltro()
+    private void Buscar()
+    {
+        if (filtro == "Todos")
+        {
+            searchTerm = string.Empty;
+            AplicarFiltro();
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            toastService.ShowError("Ingrese un término de búsqueda para filtrar.");
+            return;
+        }
+
+        AplicarFiltro(notifyEmpty: true);
+    }
+
+    private void AplicarFiltro(bool notifyEmpty = false)
     {
         var term = searchTerm.Trim();
         if (string.IsNullOrWhiteSpace(term))
@@ -220,6 +252,11 @@
         }
 
         filteredUsersQueryable = filteredUsers.AsQueryable();
+
+        if (notifyEmpty && filteredUsers.Count == 0)
+        {
+            toastService.ShowError("No se encontraron usuarios con los criterios indicados.");
+        }
     }
 
     private void OnAuthenticationStateChanged(Task<AuthenticationState> task)

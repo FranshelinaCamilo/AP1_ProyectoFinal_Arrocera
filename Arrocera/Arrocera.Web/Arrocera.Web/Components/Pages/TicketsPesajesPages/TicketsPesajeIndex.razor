@@ -1,89 +1,11 @@
 ﻿@page "/TicketsPesaje"
 @rendermode InteractiveServer
 
-@using Microsoft.AspNetCore.Authorization
-@using Microsoft.AspNetCore.Components.QuickGrid
-@using BlazorBootstrap
-@using Arrocera.Web.Models
-@using Arrocera.Web.Services
-@using Arrocera.Web.Extentors
-
-@attribute [Authorize]
+@attribute [Authorize(Roles = "Administrador")]
 @inject TicketsPesajeService ticketsService
 @inject ToastService toastService
 
 <PageTitle>Tickets de Pesaje - Arrocera Duarte SRL</PageTitle>
-
-<style>
-    .arrocera-card {
-        border: 1.5px solid #94a3b8;
-        border-radius: 14px;
-        overflow: hidden;
-    }
-
-    .arrocera-card-header {
-        background-color: #f4f6fb;
-        border-bottom: 1px solid #cbd5e1;
-        color: #06093D;
-    }
-
-    .btn-navy {
-        background-color: #0A0C2E;
-        border-color: #0A0C2E;
-        color: #ffffff;
-    }
-
-        .btn-navy:hover,
-        .btn-navy:focus {
-            background-color: #06093D;
-            border-color: #06093D;
-            color: #ffffff;
-        }
-
-    .btn-outline-navy {
-        border-color: #0A0C2E;
-        color: #0A0C2E;
-    }
-
-        .btn-outline-navy:hover,
-        .btn-outline-navy:focus {
-            background-color: #0A0C2E;
-            border-color: #0A0C2E;
-            color: #ffffff;
-        }
-
-    .badge-estado {
-        font-weight: 600;
-        padding: 0.3rem 0.65rem;
-        border-radius: 999px;
-        font-size: 0.78rem;
-    }
-
-    .badge-pendiente {
-        background-color: #fef9c3;
-        color: #854d0e;
-        border: 1px solid #fde047;
-    }
-
-    .badge-en-analisis {
-        background-color: #e0f2fe;
-        color: #0369a1;
-        border: 1px solid #7dd3fc;
-    }
-
-    .badge-analizado {
-        background-color: #dcfce7;
-        color: #166534;
-        border: 1px solid #86efac;
-    }
-
-    .badge-anulado {
-        background-color: #fee2e2;
-        color: #991b1b;
-        border: 1px solid #fca5a5;
-    }
-
-</style>
 
 <div class="container mt-4 mb-5">
     <div class="card shadow-lg arrocera-card">
@@ -100,6 +22,7 @@
                     <label class="col-form-label"><strong>Filtrar por</strong></label>
                     <InputSelect class="form-select" @bind-Value="Filtro">
                         <option value="" selected disabled>Elija una opción</option>
+                        <option value="Todos">Todos los tickets</option>
                         <option value="NumeroTicket">No. Ticket</option>
                         <option value="Placa">Placa</option>
                         <option value="Estado">Estado</option>
@@ -108,28 +31,49 @@
                 <div class="col-md-4 col-sm-6">
                     <label class="col-form-label"><strong>Búsqueda</strong></label>
                     <div class="input-group">
-                        <input class="form-control" @bind="ValorFiltro" @bind:event="oninput" placeholder="Buscar..." />
+                        <input class="form-control"
+                               @bind="ValorFiltro"
+                               @bind:event="oninput"
+                               @onkeydown="OnInputKeyDown"
+                               placeholder="Buscar..." />
                         <button type="button" class="btn btn-outline-navy bi bi-search" @onclick="Buscar" title="Buscar"></button>
                     </div>
                 </div>
             </div>
 
-            <div class="grid mt-3 table-responsive">
-                <QuickGrid Items="@itemsQueryable" Class="table table-hover align-middle mb-0">
-                    <PropertyColumn Property="@(t => t.NumeroTicket)" Title="No. Ticket" Sortable="true" />
-                    <PropertyColumn Property="@(t => t.Cliente != null ? t.Cliente.Nombre : "—")" Title="Cliente" Sortable="true" />
-                    <PropertyColumn Property="@(t => t.Variedad != null ? t.Variedad.Nombre : "—")" Title="Variedad" Sortable="true" />
-                    <PropertyColumn Property="@(t => t.Placa)" Title="Placa" Sortable="true" />
-                    <PropertyColumn Property="@(t => t.CantidadSacos)" Title="Sacos" Sortable="true" />
-                    <PropertyColumn Property="@(t => t.FechaHora.ToLocalTime().ToString("dd/MM/yyyy HH:mm"))" Title="Fecha y Hora" Sortable="true" />
-                    <TemplateColumn Title="Estado" Sortable="true">
-                        <span class="badge-estado @GetBadgeClass(context.Estado)">@context.Estado</span>
-                    </TemplateColumn>
-                    <TemplateColumn Title="Opciones">
-                        <a href="/TicketPesaje/Modificar/@context.TicketPesajeId" class="btn btn-sm btn-outline-navy bi bi-pencil-square" title="Modificar"></a>
-                    </TemplateColumn>
-                </QuickGrid>
-            </div>
+            @if (ListaTickets.Count == 0)
+            {
+                <div class="text-center py-5 my-3 border rounded-3 bg-light text-muted">
+                    <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                    @if (string.IsNullOrWhiteSpace(ValorFiltro))
+                    {
+                        <p class="mb-0 fw-semibold">No hay tickets de pesaje registrados.</p>
+                    }
+                    else
+                    {
+                        <p class="mb-0 fw-semibold">No se encontraron tickets de pesaje que coincidan con la búsqueda.</p>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="grid mt-3 table-responsive arrocera-table-scroll">
+                    <QuickGrid Items="@itemsQueryable" Class="table table-hover align-middle mb-0">
+                        <PropertyColumn Property="@(t => t.NumeroTicket)" Title="No. Ticket" Sortable="true" />
+                        <PropertyColumn Property="@(t => t.Cliente != null ? t.Cliente.Nombre : "—")" Title="Cliente" Sortable="true" />
+                        <PropertyColumn Property="@(t => t.Variedad != null ? t.Variedad.Nombre : "—")" Title="Variedad" Sortable="true" />
+                        <PropertyColumn Property="@(t => t.Placa)" Title="Placa" Sortable="true" />
+                        <PropertyColumn Property="@(t => t.CantidadSacos)" Title="Sacos" Sortable="true" />
+                        <PropertyColumn Property="@(t => t.FechaHora.ToLocalTime().ToString("dd/MM/yyyy HH:mm"))" Title="Fecha y Hora" Sortable="true" />
+                        <TemplateColumn Title="Estado" Sortable="true" SortBy="@(GridSort<TicketsPesaje>.ByAscending(t => t.Estado))">
+                            <span class="badge-estado @GetBadgeClass(context.Estado)">@context.Estado</span>
+                        </TemplateColumn>
+                        <TemplateColumn Title="Opciones">
+                            <a href="/TicketPesaje/Modificar/@context.TicketPesajeId" class="btn btn-sm btn-outline-navy bi bi-pencil-square" title="Modificar"></a>
+                        </TemplateColumn>
+                    </QuickGrid>
+                </div>
+            }
         </div>
 
         <div class="card-footer d-flex justify-content-between align-items-center px-4 py-3 bg-light">
@@ -140,46 +84,57 @@
 
 @code {
     private List<TicketsPesaje> ListaTickets { get; set; } = new();
-    private IQueryable<TicketsPesaje>? itemsQueryable;
+    private IQueryable<TicketsPesaje>? itemsQueryable = Enumerable.Empty<TicketsPesaje>().AsQueryable();
     private string Filtro { get; set; } = string.Empty;
     private string ValorFiltro { get; set; } = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
-        var result = await ticketsService.GetList(t => true);
-        result.OnSuccess(lista => ListaTickets = lista);
-        result.OnFailure(error => toastService.ShowError(error.Description));
-        itemsQueryable = ListaTickets.AsQueryable();
+        await CargarTicketsAsync(t => true);
+    }
+
+    private async Task OnInputKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await Buscar();
+        }
     }
 
     private async Task Buscar()
     {
+        if (Filtro == "Todos")
+        {
+            ValorFiltro = string.Empty;
+            await CargarTicketsAsync(t => true);
+            return;
+        }
+
         if (string.IsNullOrWhiteSpace(ValorFiltro))
         {
-            var result = await ticketsService.GetList(t => true);
-            result.OnSuccess(lista => ListaTickets = lista);
-            result.OnFailure(error => toastService.ShowError(error.Description));
+            toastService.ShowError("Ingrese un término de búsqueda para filtrar.");
+            return;
         }
-        else if (Filtro == "NumeroTicket")
+
+        if (string.IsNullOrWhiteSpace(Filtro))
         {
-            var termino = ValorFiltro.Trim().ToLower();
-            var result = await ticketsService.GetList(t => t.NumeroTicket.ToLower().Contains(termino));
-            result.OnSuccess(lista => ListaTickets = lista);
-            result.OnFailure(error => toastService.ShowError(error.Description));
+            toastService.ShowError("Debe seleccionar un filtro de búsqueda.");
+            return;
+        }
+
+        var termino = ValorFiltro.Trim().ToLower();
+
+        if (Filtro == "NumeroTicket")
+        {
+            await CargarTicketsAsync(t => t.NumeroTicket.ToLower().Contains(termino));
         }
         else if (Filtro == "Placa")
         {
-            var termino = ValorFiltro.Trim().ToLower();
-            var result = await ticketsService.GetList(t => t.Placa.ToLower().Contains(termino));
-            result.OnSuccess(lista => ListaTickets = lista);
-            result.OnFailure(error => toastService.ShowError(error.Description));
+            await CargarTicketsAsync(t => t.Placa.ToLower().Contains(termino));
         }
         else if (Filtro == "Estado")
         {
-            var termino = ValorFiltro.Trim().ToLower();
-            var result = await ticketsService.GetList(t => t.Estado.ToLower().Contains(termino));
-            result.OnSuccess(lista => ListaTickets = lista);
-            result.OnFailure(error => toastService.ShowError(error.Description));
+            await CargarTicketsAsync(t => t.Estado.ToLower().Contains(termino));
         }
         else
         {
@@ -187,12 +142,26 @@
             return;
         }
 
-        itemsQueryable = ListaTickets.AsQueryable();
-
-        if (!ListaTickets.Any())
+        if (ListaTickets.Count == 0)
         {
             toastService.ShowError("No se encontraron tickets de pesaje con los criterios indicados.");
         }
+    }
+
+    private async Task CargarTicketsAsync(System.Linq.Expressions.Expression<Func<TicketsPesaje, bool>> predicado)
+    {
+        var result = await ticketsService.GetList(predicado);
+        result.OnSuccess(lista =>
+        {
+            ListaTickets = lista ?? new List<TicketsPesaje>();
+            itemsQueryable = ListaTickets.AsQueryable();
+        });
+        result.OnFailure(error =>
+        {
+            ListaTickets = new List<TicketsPesaje>();
+            itemsQueryable = Enumerable.Empty<TicketsPesaje>().AsQueryable();
+            toastService.ShowError(error.Description);
+        });
     }
 
     private string GetBadgeClass(string estado) => estado switch
