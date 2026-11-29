@@ -3,6 +3,7 @@
 
 @attribute [Authorize(Roles = "Administrador")]
 @inject ObservacionesService observacionesService
+@inject ToastService toastService
 
 <PageTitle>Registro de Observaciones - Arrocera Duarte SRL</PageTitle>
 
@@ -22,15 +23,15 @@
                 </div>
 
                 <div class="col-md-4 col-sm-6">
-                    <label class="col-form-label"><strong>B&uacute;squeda</strong></label>
+                    <label class="col-form-label"><strong>Búsqueda</strong></label>
                 </div>
             </div>
 
             <div class="row align-items-center g-2">
                 <div class="col-md-3 col-sm-6">
                     <InputSelect class="form-select" @bind-Value="Filtro">
-                        <option value="" selected disabled>Elija una opci&oacute;n</option>
-                        <option value="Todos">Todos</option>
+                        <option value="" selected disabled>Elija una opción</option>
+                        <option value="Todos">Todas las observaciones</option>
                         <option value="Id">Id</option>
                         <option value="Nombre">Nombre</option>
                         <option value="UnidadMedida">Unidad de medida</option>
@@ -39,7 +40,11 @@
 
                 <div class="col-md-4 col-sm-6">
                     <div class="input-group">
-                        <input class="form-control" @bind="ValorFiltro" @bind:event="oninput" placeholder="Buscar" />
+                        <input class="form-control"
+                               @bind="ValorFiltro"
+                               @bind:event="oninput"
+                               @onkeydown="OnInputKeyDown"
+                               placeholder="Buscar..." />
                         <button type="button" class="btn btn-outline-navy bi bi-search" @onclick="Buscar" title="Buscar"></button>
                     </div>
                 </div>
@@ -55,7 +60,7 @@
                     }
                     else
                     {
-                        <p class="mb-0 fw-semibold">No se encontraron observaciones que coincidan con la b&uacute;squeda.</p>
+                        <p class="mb-0 fw-semibold">No se encontraron observaciones que coincidan con la búsqueda.</p>
                     }
                 </div>
             }
@@ -102,25 +107,40 @@
         await CargarObservacionesAsync(o => true);
     }
 
+    private async Task OnInputKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await Buscar();
+        }
+    }
+
     private async Task Buscar()
     {
-        if (string.IsNullOrWhiteSpace(ValorFiltro) || (Filtro == "Todos" && string.IsNullOrWhiteSpace(ValorFiltro)))
+        if (Filtro == "Todos")
         {
+            ValorFiltro = string.Empty;
             await CargarObservacionesAsync(o => true);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(ValorFiltro))
+        {
+            toastService.ShowError("Ingrese un término de búsqueda para filtrar.");
+            await CargarObservacionesAsync(o => true);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(Filtro))
+        {
+            toastService.ShowError("Debe seleccionar un filtro de búsqueda.");
             return;
         }
 
         var termino = ValorFiltro.Trim();
         var terminoLower = termino.ToLower();
 
-        if (Filtro == "Todos")
-        {
-            await CargarObservacionesAsync(o =>
-                o.ObservacionId.ToString().Contains(termino) ||
-                o.Nombre.ToLower().Contains(terminoLower) ||
-                o.UnidadMedida.ToLower().Contains(terminoLower));
-        }
-        else if (Filtro == "Id")
+        if (Filtro == "Id")
         {
             await CargarObservacionesAsync(o => o.ObservacionId.ToString().Contains(termino));
         }
@@ -128,9 +148,19 @@
         {
             await CargarObservacionesAsync(o => o.UnidadMedida.ToLower().Contains(terminoLower));
         }
-        else
+        else if (Filtro == "Nombre")
         {
             await CargarObservacionesAsync(o => o.Nombre.ToLower().Contains(terminoLower));
+        }
+        else
+        {
+            toastService.ShowError("Debe seleccionar un filtro de búsqueda válido.");
+            return;
+        }
+
+        if (ListaObservaciones.Count == 0)
+        {
+            toastService.ShowError("No se encontraron observaciones con los criterios indicados.");
         }
     }
 
@@ -139,11 +169,14 @@
         var result = await observacionesService.GetList(predicado);
         result.OnSuccess(lista =>
         {
-            if (lista is not null)
-            {
-                ListaObservaciones = lista;
-                itemsQueryable = ListaObservaciones.AsQueryable();
-            }
+            ListaObservaciones = lista ?? new List<Observaciones>();
+            itemsQueryable = ListaObservaciones.AsQueryable();
+        });
+        result.OnFailure(error =>
+        {
+            ListaObservaciones = new List<Observaciones>();
+            itemsQueryable = Enumerable.Empty<Observaciones>().AsQueryable();
+            toastService.ShowError(error.Description);
         });
     }
 }
