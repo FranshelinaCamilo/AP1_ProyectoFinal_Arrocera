@@ -1,0 +1,71 @@
+﻿@using Arrocera.Web.Models
+
+<div class="col-auto input-group align-items-center">
+    <label class="col-form-label input-group-text">Observación:</label>
+
+    <InputSelect class="form-control form-select" @bind-Value="ObservacionId">
+        <option disabled value="0">-- Seleccione una observación --</option>
+        @foreach (var obs in Observaciones)
+        {
+            <option value="@obs.ObservacionId">@obs.ObservacionId - @obs.Nombre (@obs.UnidadMedida)</option>
+        }
+    </InputSelect>
+
+    <label class="col-form-label input-group-text">Valor (%):</label>
+    <InputNumber class="form-control" @bind-Value="Cantidad" step="0.01" min="0" />
+
+    <button type="button" class="btn btn-outline-success bi bi-plus" @onclick="TriggerSelection">
+        Agregar
+    </button>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(ErrorMessage))
+{
+    <div class="alert alert-danger mt-2 mb-0" role="alert">
+        @ErrorMessage
+    </div>
+}
+
+@code {
+    [Parameter]
+    public List<Observaciones> Observaciones { get; set; } = [];
+
+    [Parameter]
+    public int ObservacionId { get; set; }
+
+    [Parameter]
+    public EventCallback<int> ObservacionIdChanged { get; set; }
+
+    [Parameter]
+    public double Cantidad { get; set; } = 0;
+
+    [Parameter]
+    public EventCallback<double> CantidadChanged { get; set; }
+
+    [Parameter]
+    public EventCallback<(Observaciones Observacion, double Cantidad)> OnObservacionSelected { get; set; }
+
+    private string? ErrorMessage { get; set; }
+
+    private async Task TriggerSelection()
+    {
+        ErrorMessage = null;
+
+        if (ObservacionId > 0 && Cantidad >= 0)
+        {
+            var seleccionada = Observaciones.SingleOrDefault(o => o.ObservacionId == ObservacionId);
+
+            if (seleccionada is null)
+            {
+                ErrorMessage = "La observación seleccionada no es válida.";
+                return;
+            }
+
+            await OnObservacionSelected.InvokeAsync((seleccionada, Cantidad));
+        }
+        else
+        {
+            ErrorMessage = "Debe seleccionar una observación y colocar un valor válido.";
+        }
+    }
+}
