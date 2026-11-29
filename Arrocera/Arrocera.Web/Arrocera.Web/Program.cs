@@ -15,6 +15,10 @@ builder.Services.AddRazorComponents()
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IdentityRedirectManager>();
 builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
+builder.Services.AddScoped<VariedadesService>();
+builder.Services.AddScoped<CategoriasArrozService>();
+builder.Services.AddScoped<TicketsPesajeService>();
+builder.Services.AddScoped<PruebasLaboratorioService>();
 
 builder.Services.AddAuthentication(options =>
     {
@@ -41,6 +45,9 @@ builder.Services.AddIdentityCore<ApplicationUser>(options =>
 builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSender>();
 
 builder.Services.AddScoped<ClientesService>();
+builder.Services.AddScoped<UsuariosService>();
+builder.Services.AddScoped<ObservacionesService>();
+builder.Services.AddBlazorBootstrap();
 
 var app = builder.Build();
 

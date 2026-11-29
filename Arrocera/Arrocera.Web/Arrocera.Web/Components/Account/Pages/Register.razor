@@ -3,13 +3,15 @@
 @using System.ComponentModel.DataAnnotations
 @using System.Text
 @using System.Text.Encodings.Web
+@using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.AspNetCore.WebUtilities
 @using Arrocera.Web.Data
 
+@attribute [Authorize(Roles = "Administrador")]
 @inject UserManager<ApplicationUser> UserManager
+@inject RoleManager<IdentityRole> RoleManager
 @inject IUserStore<ApplicationUser> UserStore
-@inject SignInManager<ApplicationUser> SignInManager
 @inject IEmailSender<ApplicationUser> EmailSender
 @inject ILogger<Register> Logger
 @inject NavigationManager NavigationManager
@@ -90,7 +92,7 @@
 
         <StatusMessage Message="@Message" />
 
-        <EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" FormName="register">
+        <EditForm Model="Input" method="post" OnValidSubmit="RegisterUser" FormName="register" Enhance>
             <DataAnnotationsValidator />
             <ValidationSummary class="text-danger small mb-3" role="alert" />
 
@@ -106,8 +108,8 @@
             </div>
 
             <div class="form-floating mb-3">
-                <InputSelect class="form-select" @bind-Value="Input.Cargo" placeholder="Ej. Analista de Calidad">
-                    <option value="" selected>Elija una opci&oacute;n</option>
+                <InputSelect id="Input.Cargo" class="form-select" @bind-Value="Input.Cargo">
+                    <option value="">Elija una opci&oacute;n</option>
                     <option value="Administrador">Administrador</option>
                     <option value="Analista">Analista</option>
                 </InputSelect>
@@ -153,14 +155,6 @@
             <button type="submit" class="w-100 btn btn-arrocera mb-3">
                 Registrarse
             </button>
-
-            @*<div class="text-center">
-                <a href="@(NavigationManager.GetUriWithQueryParameters("/", new Dictionary<string, object?> { ["ReturnUrl"] = ReturnUrl }))"
-                   class="small text-decoration-none"
-                   style="color: #11184A;">
-                    ¿Ya tienes una cuenta? Inicia sesión
-                </a>
-            </div>*@
         </EditForm>
     </div>
 </div>
@@ -183,10 +177,11 @@
 
     public async Task RegisterUser(EditContext editContext)
     {
+        var rolCargo = Input.Cargo.Trim();
         var user = CreateUser();
 
         user.NombreCompleto = Input.NombreCompleto.Trim();
-        user.Cargo = string.IsNullOrWhiteSpace(Input.Cargo) ? null : Input.Cargo.Trim();
+        user.Cargo = rolCargo;
         user.Activo = true;
         user.FechaCreacion = DateTime.UtcNow;
         user.EmailConfirmed = true;
@@ -202,7 +197,27 @@
             return;
         }
 
-        Logger.LogInformation("User created a new account with password.");
+        if (!string.IsNullOrWhiteSpace(rolCargo))
+        {
+            if (!await RoleManager.RoleExistsAsync(rolCargo))
+            {
+                var createRoleResult = await RoleManager.CreateAsync(new IdentityRole(rolCargo));
+                if (!createRoleResult.Succeeded)
+                {
+                    identityErrors = createRoleResult.Errors;
+                    return;
+                }
+            }
+
+            var addRoleResult = await UserManager.AddToRoleAsync(user, rolCargo);
+            if (!addRoleResult.Succeeded)
+            {
+                identityErrors = addRoleResult.Errors;
+                return;
+            }
+        }
+
+        Logger.LogInformation("User created a new account with password and role {Role}.", rolCargo);
 
         var userId = await UserManager.GetUserIdAsync(user);
         var code = await UserManager.GenerateEmailConfirmationTokenAsync(user);
@@ -213,17 +228,7 @@
 
         await EmailSender.SendConfirmationLinkAsync(user, Input.Email, HtmlEncoder.Default.Encode(callbackUrl));
 
-        if (UserManager.Options.SignIn.RequireConfirmedAccount)
-        {
-            RedirectManager.RedirectTo(
-                "Account/Manage",
-                new() { ["email"] = Input.Email, ["returnUrl"] = ReturnUrl });
-        }
-        else
-        {
-            await SignInManager.SignInAsync(user, isPersistent: false);
-            RedirectManager.RedirectTo("Account/Manage");
-        }
+        RedirectManager.RedirectTo("Account/Users");
     }
 
     private ApplicationUser CreateUser()
@@ -255,9 +260,10 @@
         [Display(Name = "Nombre completo")]
         public string NombreCompleto { get; set; } = "";
 
+        [Required(ErrorMessage = "El cargo es obligatorio.")]
         [StringLength(80, ErrorMessage = "El {0} no puede superar los {1} caracteres.")]
         [Display(Name = "Cargo")]
-        public string? Cargo { get; set; }
+        public string Cargo { get; set; } = "";
 
         [Required(ErrorMessage = "El correo electrónico es obligatorio.")]
         [EmailAddress(ErrorMessage = "Ingresa un correo electrónico válido.")]

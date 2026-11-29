@@ -1,0 +1,171 @@
+﻿@page "/Clientes/Modificar/{ClienteId:int}"
+@layout MainLayout
+@rendermode InteractiveServer
+
+@attribute [Authorize(Roles = "Administrador")]
+@inject ClientesService clientesService
+@inject ToastService toastService
+@inject NavigationManager navigationManager
+
+<PageTitle>Editar Cliente - Arrocera Duarte SRL</PageTitle>
+
+<EditForm Model="Cliente" OnValidSubmit="Modificar">
+    <DataAnnotationsValidator />
+
+    <div class="container mt-4 mb-5">
+        <div class="card shadow-lg cliente-card">
+            <div class="card-header cliente-card-header text-center py-3">
+                <h5 class="card-title mb-0 fw-bold">Editar Cliente</h5>
+            </div>
+
+            <div class="card-body px-4 py-4">
+                <div class="mb-3">
+                    <label class="form-label"><strong>Nombre</strong></label>
+                    <InputText class="form-control" @bind-Value="Cliente.Nombre" placeholder="Nombre o razón social" />
+                    <ValidationMessage For="() => Cliente.Nombre" class="text-danger small" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label"><strong>RNC</strong></label>
+                    <InputText class="form-control" @bind-Value="Cliente.Rnc" placeholder="Ej. 101012345" />
+                    <ValidationMessage For="() => Cliente.Rnc" class="text-danger small" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label"><strong>Tel&eacute;fono</strong></label>
+                    <InputText class="form-control" @bind-Value="Cliente.Telefono" placeholder="Ej. 8095551234" />
+                    <ValidationMessage For="() => Cliente.Telefono" class="text-danger small" />
+                </div>
+
+                <div class="form-check mt-3">
+                    <InputCheckbox class="form-check-input" id="clienteActivoEdit" @bind-Value="Cliente.Activo" />
+                    <label class="form-check-label fw-semibold" for="clienteActivoEdit">Activo</label>
+                </div>
+            </div>
+
+            <div class="card-footer text-center py-3 bg-light">
+                <a href="/Clientes" class="btn btn-secondary me-2">
+                    <span class="bi bi-arrow-left me-1"></span> Volver
+                </a>
+                <button type="submit" class="btn btn-navy me-2" disabled="@isBusy">
+                    <span class="bi bi-floppy me-1"></span> Guardar
+                </button>
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalEliminar" disabled="@isBusy">
+                    <span class="bi bi-trash me-1"></span> Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+<div class="modal" id="modalEliminar" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Eliminaci&oacute;n</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                @if (Cliente != null)
+                {
+                    <p>¿Est&aacute; seguro que desea eliminar al cliente <strong>@Cliente.Nombre</strong>?</p>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-navy" data-bs-dismiss="modal" @onclick="Eliminar">
+                    Confirmar
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int ClienteId { get; set; }
+
+    private Clientes Cliente = new Clientes();
+    private bool isBusy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await clientesService.Buscar(ClienteId);
+
+        result.OnSuccess(c =>
+        {
+            if (c is not null)
+            {
+                Cliente = c;
+            }
+        });
+        result.OnFailure(() =>
+        {
+            toastService.ShowError("No se encontró el cliente solicitado.");
+            navigationManager.NavigateTo("/Clientes");
+        });
+    }
+
+    private async Task Modificar()
+    {
+        if (isBusy)
+            return;
+
+        isBusy = true;
+
+        try
+        {
+            Cliente.Nombre = Cliente.Nombre.Trim();
+            Cliente.Rnc = Cliente.Rnc.Trim();
+            Cliente.Telefono = Cliente.Telefono.Trim();
+            Cliente.UpdatedAt = DateTime.UtcNow;
+
+            var resultModificado = await clientesService.Guardar(Cliente);
+
+            resultModificado.OnSuccess(() =>
+            {
+                toastService.ShowSuccess("Cliente modificado correctamente.");
+                navigationManager.NavigateTo("/Clientes");
+            });
+
+            resultModificado.OnFailure(() =>
+            {
+                toastService.ShowError("Error al modificar el cliente.");
+            });
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task Eliminar()
+    {
+        if (isBusy)
+            return;
+
+        isBusy = true;
+
+        try
+        {
+            var resultEliminado = await clientesService.Eliminar(Cliente.ClienteId);
+
+            resultEliminado.OnSuccess(() =>
+            {
+                toastService.ShowSuccess("Cliente eliminado correctamente.");
+                navigationManager.NavigateTo("/Clientes");
+            });
+
+            resultEliminado.OnFailure(() =>
+            {
+                toastService.ShowError("Error al eliminar el cliente.");
+            });
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+}

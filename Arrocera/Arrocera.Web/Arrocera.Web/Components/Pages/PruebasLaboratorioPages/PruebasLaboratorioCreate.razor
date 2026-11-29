@@ -1,0 +1,123 @@
+﻿@page "/PruebasLaboratorio/Crear"
+
+@attribute [Authorize(Roles = "Administrador")]
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PageTitle>Nueva Prueba - Fase 1</PageTitle>
+
+<div class="prueba-wizard-wrapper">
+    <div class="wizard-card">
+        <div class="wizard-header">
+            <span class="step-badge">Fase 1 de 2</span>
+            <h4 class="wizard-title">Selección de Ticket de Pesaje</h4>
+        </div>
+
+        <div class="wizard-body">
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Ticket de pesaje</label>
+                <InputSelect class="form-select"
+                             Value="@ticketPesajeIdSeleccionado"
+                             ValueChanged="@((int id) => OnTicketSeleccionado(id))"
+                             ValueExpression="@(() => ticketPesajeIdSeleccionado)">
+                    <option value="0">-- Seleccione un ticket --</option>
+                    @foreach (var t in ticketsDisponibles)
+                    {
+                        <option value="@t.TicketPesajeId">
+                            #@t.NumeroTicket - @(t.Cliente?.Nombre ?? "Sin cliente") (@t.Placa)
+                        </option>
+                    }
+                </InputSelect>
+            </div>
+
+            @if (ticketSeleccionado is not null)
+            {
+                <div class="ticket-summary-grid">
+                    <div class="summary-field">
+                        <label class="form-label">Cliente</label>
+                        <input type="text" class="form-control" value="@(ticketSeleccionado.Cliente?.Nombre ?? "")" readonly />
+                    </div>
+
+                    <div class="summary-field">
+                        <label class="form-label">Variedad</label>
+                        <input type="text" class="form-control" value="@(ticketSeleccionado.Variedad?.Nombre ?? "")" readonly />
+                    </div>
+
+                    <div class="summary-field">
+                        <label class="form-label">Placa</label>
+                        <input type="text" class="form-control" value="@ticketSeleccionado.Placa" readonly />
+                    </div>
+
+                    <div class="summary-field">
+                        <label class="form-label">Fecha y hora</label>
+                        <input type="text" class="form-control"
+                               value="@ticketSeleccionado.FechaHora.ToString("dd/MM/yyyy HH:mm")" readonly />
+                    </div>
+
+                    <div class="summary-field">
+                        <label class="form-label">Cant. de sacos</label>
+                        <input type="text" class="form-control" value="@ticketSeleccionado.CantidadSacos" readonly />
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="empty-hint">
+                    Seleccione un ticket para cargar automáticamente cliente, variedad, placa, fecha y cantidad de sacos.
+                </div>
+            }
+        </div>
+
+        <div class="wizard-footer">
+            <button type="button" class="btn btn-outline-secondary" @onclick="VolverAlListado">
+                <span class="bi bi-arrow-left"></span> Volver
+            </button>
+
+            <button type="button"
+                    class="btn btn-primary"
+                    disabled="@(ticketPesajeIdSeleccionado <= 0 || ticketSeleccionado is null)"
+                    @onclick="IrAFase2">
+                Siguiente (Fase 2) <span class="bi bi-arrow-right"></span>
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    private int ticketPesajeIdSeleccionado;
+    private List<TicketsPesaje> ticketsDisponibles = [];
+    private TicketsPesaje? ticketSeleccionado;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await using var context = await DbFactory.CreateDbContextAsync();
+
+        ticketsDisponibles = await context.TicketsPesaje
+            .AsNoTracking()
+            .Include(t => t.Cliente)
+            .Include(t => t.Variedad)
+            .OrderByDescending(t => t.FechaHora)
+            .ToListAsync();
+    }
+
+    private Task OnTicketSeleccionado(int ticketId)
+    {
+        ticketPesajeIdSeleccionado = ticketId;
+        ticketSeleccionado = ticketsDisponibles.FirstOrDefault(t => t.TicketPesajeId == ticketId);
+        return Task.CompletedTask;
+    }
+
+    private void IrAFase2()
+    {
+        if (ticketPesajeIdSeleccionado <= 0 || ticketSeleccionado is null)
+            return;
+
+        Navigation.NavigateTo($"/PruebasLaboratorio/Crear/Fase2/{ticketPesajeIdSeleccionado}");
+    }
+
+    private void VolverAlListado()
+    {
+        Navigation.NavigateTo("/PruebasLaboratorio");
+    }
+}

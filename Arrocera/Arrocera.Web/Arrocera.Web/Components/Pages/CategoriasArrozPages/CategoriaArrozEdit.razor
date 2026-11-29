@@ -1,0 +1,170 @@
+﻿@page "/CategoriasArroz/Modificar/{CategoriaArrozId:int}"
+@layout MainLayout
+@rendermode InteractiveServer
+
+@attribute [Authorize(Roles = "Administrador")]
+@inject CategoriasArrozService categoriasService
+@inject ToastService toastService
+@inject NavigationManager navigationManager
+
+<PageTitle>Editar Categoría de Arroz - Arrocera Duarte SRL</PageTitle>
+
+<EditForm Model="Categoria" OnValidSubmit="Modificar">
+    <DataAnnotationsValidator />
+
+    <div class="container mt-4 mb-5">
+        <div class="card shadow-lg categoria-card">
+            <div class="card-header categoria-card-header text-center py-3">
+                <h5 class="card-title mb-0 fw-bold">Editar Categor&iacute;a de Arroz</h5>
+            </div>
+
+            <div class="card-body px-4 py-4">
+                <div class="mb-3">
+                    <label class="form-label"><strong>Nombre</strong></label>
+                    <InputText class="form-control" @bind-Value="Categoria.Nombre" placeholder="Ej. Selecto, Premium, Grano Largo" />
+                    <ValidationMessage For="() => Categoria.Nombre" class="text-danger small" />
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"><strong>Partidura M&iacute;nima (%)</strong></label>
+                        <InputNumber class="form-control" @bind-Value="Categoria.PartiduraMinima" />
+                        <ValidationMessage For="() => Categoria.PartiduraMinima" class="text-danger small" />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"><strong>Partidura M&aacute;xima (%)</strong></label>
+                        <InputNumber class="form-control" @bind-Value="Categoria.PartiduraMaxima" />
+                        <ValidationMessage For="() => Categoria.PartiduraMaxima" class="text-danger small" />
+                    </div>
+                </div>
+
+                <div class="form-check mt-3">
+                    <InputCheckbox class="form-check-input" id="categoriaActivaEdit" @bind-Value="Categoria.Activo" />
+                    <label class="form-check-label fw-semibold" for="categoriaActivaEdit">Activo</label>
+                </div>
+            </div>
+
+            <div class="card-footer text-center py-3 bg-light">
+                <a href="/CategoriasArroz" class="btn btn-secondary me-2">
+                    <span class="bi bi-arrow-left me-1"></span> Volver
+                </a>
+                <button type="submit" class="btn btn-navy me-2" disabled="@isBusy">
+                    <span class="bi bi-floppy me-1"></span> Guardar
+                </button>
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalEliminar" disabled="@isBusy">
+                    <span class="bi bi-trash me-1"></span> Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+<div class="modal" id="modalEliminar" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Eliminaci&oacute;n</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                @if (Categoria != null)
+                {
+                    <p>&iquest;Est&aacute; seguro que desea eliminar la categor&iacute;a <strong>@Categoria.Nombre</strong>?</p>
+                }
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-navy" data-bs-dismiss="modal" @onclick="Eliminar">
+                    Confirmar
+                </button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public int CategoriaArrozId { get; set; }
+
+    private CategoriasArroz Categoria = new CategoriasArroz();
+    private bool isBusy;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await categoriasService.Buscar(CategoriaArrozId);
+
+        result.OnSuccess(c =>
+        {
+            if (c is not null)
+            {
+                Categoria = c;
+            }
+        });
+        result.OnFailure(error =>
+        {
+            toastService.ShowError(error.Description);
+            navigationManager.NavigateTo("/CategoriasArroz");
+        });
+    }
+
+    private async Task Modificar()
+    {
+        if (isBusy)
+            return;
+
+        isBusy = true;
+
+        try
+        {
+            Categoria.Nombre = Categoria.Nombre.Trim();
+
+            var resultModificado = await categoriasService.Guardar(Categoria);
+
+            resultModificado.OnSuccess(() =>
+            {
+                toastService.ShowSuccess("Categoría de arroz modificada correctamente.");
+                navigationManager.NavigateTo("/CategoriasArroz");
+            });
+
+            resultModificado.OnFailure(() =>
+            {
+                toastService.ShowError("No se pudo modificar la Categoría de arroz.");
+            });
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+
+    private async Task Eliminar()
+    {
+        if (isBusy)
+            return;
+
+        isBusy = true;
+
+        try
+        {
+            var resultEliminado = await categoriasService.Eliminar(Categoria.CategoriaArrozId);
+
+            resultEliminado.OnSuccess(() =>
+            {
+                toastService.ShowSuccess("Categoría de arroz eliminada correctamente.");
+                navigationManager.NavigateTo("/CategoriasArroz");
+            });
+
+            resultEliminado.OnFailure(() =>
+            {
+                toastService.ShowError("No se pudo eliminar la Categoría de arroz.");
+            });
+        }
+        finally
+        {
+            isBusy = false;
+        }
+    }
+}

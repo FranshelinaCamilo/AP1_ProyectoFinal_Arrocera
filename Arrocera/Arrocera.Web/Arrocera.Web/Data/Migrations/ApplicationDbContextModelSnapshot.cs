@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261123023941_clientes";
+    public override string LastMigrationId => "20261129230029_CambiosPruebas";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -43,6 +43,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("Cargo")
+                    .IsRequired()
                     .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("ConcurrencyStamp")
@@ -110,6 +111,36 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUsers");
             });
 
+        modelBuilder.Entity("Arrocera.Web.Models.CategoriasArroz", b =>
+            {
+                var categoriaArrozId = b.Property<int>("CategoriaArrozId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(categoriaArrozId);
+
+                b.Property<bool>("Activo")
+                    .HasColumnType("bit");
+
+                b.Property<string>("Nombre")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.Property<double>("PartiduraMaxima")
+                    .HasColumnType("float");
+
+                b.Property<double>("PartiduraMinima")
+                    .HasColumnType("float");
+
+                b.HasKey("CategoriaArrozId");
+
+                b.HasIndex("Nombre")
+                    .IsUnique();
+
+                b.ToTable("CategoriasArroz");
+            });
+
         modelBuilder.Entity("Arrocera.Web.Models.Clientes", b =>
             {
                 var clienteId = b.Property<int>("ClienteId")
@@ -133,6 +164,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(450)");
 
                 b.Property<string>("Telefono")
+                    .IsRequired()
                     .HasColumnType("nvarchar(max)");
 
                 b.Property<DateTime>("UpdatedAt")
@@ -144,6 +176,231 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Clientes");
+            });
+
+        modelBuilder.Entity("Arrocera.Web.Models.Observaciones", b =>
+            {
+                var observacionId = b.Property<int>("ObservacionId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(observacionId);
+
+                b.Property<bool>("Activo")
+                    .HasColumnType("bit");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Nombre")
+                    .IsRequired()
+                    .HasMaxLength(120)
+                    .HasColumnType("nvarchar(120)");
+
+                b.Property<string>("UnidadMedida")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("ObservacionId");
+
+                b.ToTable("Observaciones");
+            });
+
+        modelBuilder.Entity("Arrocera.Web.Models.PruebasLaboratorio", b =>
+            {
+                var pruebaLaboratorioId = b.Property<int>("PruebaLaboratorioId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(pruebaLaboratorioId);
+
+                b.Property<string>("AnalistaId")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(450)");
+
+                b.Property<int>("CategoriaArrozId")
+                    .HasColumnType("int");
+
+                b.Property<string>("Color")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<double>("Entero")
+                    .HasColumnType("float");
+
+                b.Property<string>("Estado")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTime>("FechaHoraPrueba")
+                    .HasColumnType("datetime2");
+
+                b.Property<double>("HumedadFinal")
+                    .HasColumnType("float");
+
+                b.Property<double>("HumedadInicial")
+                    .HasColumnType("float");
+
+                b.Property<double>("Integral")
+                    .HasColumnType("float");
+
+                b.Property<double>("Natural")
+                    .HasColumnType("float");
+
+                b.Property<double>("PesoMuestraFinal")
+                    .HasColumnType("float");
+
+                b.Property<double>("PesoMuestraInicial")
+                    .HasColumnType("float");
+
+                b.Property<double>("PesoSeco")
+                    .HasColumnType("float");
+
+                b.Property<double>("PorcentajeSeco")
+                    .HasColumnType("float");
+
+                b.Property<double>("Rotura")
+                    .HasColumnType("float");
+
+                b.Property<int>("TicketPesajeId")
+                    .HasColumnType("int");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("PruebaLaboratorioId");
+
+                b.HasIndex("AnalistaId");
+
+                b.HasIndex("CategoriaArrozId");
+
+                b.HasIndex("TicketPesajeId");
+
+                b.ToTable("PruebasLaboratorio");
+            });
+
+        modelBuilder.Entity("Arrocera.Web.Models.PruebasLaboratorioDetalle", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(id);
+
+                b.Property<double>("Cantidad")
+                    .HasColumnType("float");
+
+                b.Property<int>("ObservacionId")
+                    .HasColumnType("int");
+
+                b.Property<int>("PruebaLaboratorioId")
+                    .HasColumnType("int");
+
+                b.Property<double>("Total")
+                    .HasColumnType("float");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ObservacionId");
+
+                b.HasIndex("PruebaLaboratorioId");
+
+                b.ToTable("PruebasLaboratorioDetalle");
+            });
+
+        modelBuilder.Entity("Arrocera.Web.Models.TicketsPesaje", b =>
+            {
+                var ticketPesajeId = b.Property<int>("TicketPesajeId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(ticketPesajeId);
+
+                b.Property<int>("CantidadSacos")
+                    .HasColumnType("int");
+
+                b.Property<int>("ClienteId")
+                    .HasColumnType("int");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Estado")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<DateTime>("FechaHora")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("NumeroTicket")
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<string>("Placa")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("nvarchar(20)");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("UsuarioId")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(450)");
+
+                b.Property<int>("VariedadId")
+                    .HasColumnType("int");
+
+                b.HasKey("TicketPesajeId");
+
+                b.HasIndex("ClienteId");
+
+                b.HasIndex("NumeroTicket")
+                    .IsUnique();
+
+                b.HasIndex("UsuarioId");
+
+                b.HasIndex("VariedadId");
+
+                b.ToTable("TicketsPesaje");
+            });
+
+        modelBuilder.Entity("Arrocera.Web.Models.Variedades", b =>
+            {
+                var variedadId = b.Property<int>("VariedadId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(variedadId);
+
+                b.Property<bool>("Activo")
+                    .HasColumnType("bit");
+
+                b.Property<string>("Codigo")
+                    .HasMaxLength(50)
+                    .HasColumnType("nvarchar(50)");
+
+                b.Property<string>("Nombre")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("nvarchar(100)");
+
+                b.HasKey("VariedadId");
+
+                b.HasIndex("Nombre")
+                    .IsUnique();
+
+                b.ToTable("Variedades");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -334,6 +591,79 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUserTokens");
             });
 
+        modelBuilder.Entity("Arrocera.Web.Models.PruebasLaboratorio", b =>
+            {
+                b.HasOne("Arrocera.Web.Data.ApplicationUser", "Analista")
+                    .WithMany()
+                    .HasForeignKey("AnalistaId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Arrocera.Web.Models.CategoriasArroz", "CategoriaArroz")
+                    .WithMany()
+                    .HasForeignKey("CategoriaArrozId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Arrocera.Web.Models.TicketsPesaje", "TicketPesaje")
+                    .WithMany()
+                    .HasForeignKey("TicketPesajeId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Analista");
+
+                b.Navigation("CategoriaArroz");
+
+                b.Navigation("TicketPesaje");
+            });
+
+        modelBuilder.Entity("Arrocera.Web.Models.PruebasLaboratorioDetalle", b =>
+            {
+                b.HasOne("Arrocera.Web.Models.Observaciones", "Observacion")
+                    .WithMany()
+                    .HasForeignKey("ObservacionId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Arrocera.Web.Models.PruebasLaboratorio", "PruebaLaboratorio")
+                    .WithMany("PruebasLaboratorioDetalle")
+                    .HasForeignKey("PruebaLaboratorioId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Observacion");
+
+                b.Navigation("PruebaLaboratorio");
+            });
+
+        modelBuilder.Entity("Arrocera.Web.Models.TicketsPesaje", b =>
+            {
+                b.HasOne("Arrocera.Web.Models.Clientes", "Cliente")
+                    .WithMany()
+                    .HasForeignKey("ClienteId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Arrocera.Web.Data.ApplicationUser", "Usuario")
+                    .WithMany()
+                    .HasForeignKey("UsuarioId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.HasOne("Arrocera.Web.Models.Variedades", "Variedad")
+                    .WithMany()
+                    .HasForeignKey("VariedadId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Cliente");
+
+                b.Navigation("Usuario");
+
+                b.Navigation("Variedad");
+            });
+
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
             {
                 b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -392,6 +722,11 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
+            });
+
+        modelBuilder.Entity("Arrocera.Web.Models.PruebasLaboratorio", b =>
+            {
+                b.Navigation("PruebasLaboratorioDetalle");
             });
 #pragma warning restore 612, 618
     }

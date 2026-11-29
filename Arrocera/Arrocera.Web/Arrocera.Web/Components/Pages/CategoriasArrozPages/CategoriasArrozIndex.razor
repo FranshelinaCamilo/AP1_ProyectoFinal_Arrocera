@@ -1,0 +1,191 @@
+﻿@page "/CategoriasArroz"
+@rendermode InteractiveServer
+
+@attribute [Authorize(Roles = "Administrador")]
+@inject CategoriasArrozService categoriasService
+@inject ToastService toastService
+
+<PageTitle>Categorías de Arroz - Arrocera Duarte SRL</PageTitle>
+
+<div class="container mt-4 mb-5">
+    <div class="card shadow-lg arrocera-card">
+        <div class="card-header arrocera-card-header d-flex justify-content-between align-items-center py-3 px-4">
+            <h5 class="card-title mb-0 fw-bold">Categorías de Arroz</h5>
+            <a href="/CategoriasArroz/Crear" class="btn btn-navy">
+                <span class="bi bi-plus-square me-1"></span> Crear
+            </a>
+        </div>
+
+        <div class="card-body px-4 py-3">
+            <div class="row mb-3">
+                <div class="col-md-3 col-sm-6">
+                    <label class="col-form-label"><strong>Filtrar por</strong></label>
+                    <select class="form-select" @bind="Filtro">
+                        <option value="" selected disabled>Elija una opción</option>
+                        <option value="Todos">Todas las categorías</option>
+                        <option value="Id">Id</option>
+                        <option value="Nombre">Nombre</option>
+                    </select>
+                </div>
+                <div class="col-md-4 col-sm-6">
+                    <label class="col-form-label"><strong>Búsqueda</strong></label>
+                    <div class="input-group">
+                        <input class="form-control"
+                               @bind="ValorFiltro"
+                               @bind:event="oninput"
+                               @onkeydown="OnInputKeyDown"
+                               placeholder="Buscar..." />
+                        <button type="button" class="btn btn-outline-navy bi bi-search" @onclick="Buscar" title="Buscar"></button>
+                    </div>
+                </div>
+            </div>
+
+<<<<<<< HEAD
+            <div class="grid mt-3 table-responsive">
+                <QuickGrid Items="@itemsQueryable" Class="table table-hover align-middle mb-0">
+                    <PropertyColumn Property="@(c => c.CategoriaArrozId)" Title="Id" Sortable="true" />
+                    <PropertyColumn Property="@(c => c.Nombre)" Title="Nombre" Sortable="true" />
+                    <PropertyColumn Property="@(c => c.PartiduraMinima)" Title="Mínima (%)" Sortable="true" />
+                    <PropertyColumn Property="@(c => c.PartiduraMaxima)" Title="Máxima (%)" Sortable="true" />
+                    <TemplateColumn Title="Estado" Sortable="true" SortBy="@(GridSort<CategoriasArroz>.ByDescending(c => c.Activo))">
+                        @if (context.Activo)
+                        {
+                            <span class="badge-activo">Activo</span>
+                        }
+                        else
+                        {
+                            <span class="badge-inactivo">Inactivo</span>
+                        }
+                    </TemplateColumn>
+                    <TemplateColumn Title="Opciones">
+                        <a href="/CategoriasArroz/Modificar/@context.CategoriaArrozId" class="btn btn-sm btn-outline-navy bi bi-pencil-square" title="Modificar"></a>
+                    </TemplateColumn>
+                </QuickGrid>
+            </div>
+=======
+            @if (ListaCategorias.Count == 0)
+            {
+                <div class="text-center py-5 my-3 border rounded-3 bg-light text-muted">
+                    <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                    @if (string.IsNullOrWhiteSpace(ValorFiltro))
+                    {
+                        <p class="mb-0 fw-semibold">No hay categorías de arroz registradas.</p>
+                    }
+                    else
+                    {
+                        <p class="mb-0 fw-semibold">No se encontraron categorías de arroz que coincidan con la búsqueda.</p>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="grid mt-3 table-responsive arrocera-table-scroll">
+                    <QuickGrid Items="@itemsQueryable" Class="table table-hover align-middle mb-0">
+                        <PropertyColumn Property="@(c => c.CategoriaArrozId)" Title="Id" Sortable="true" />
+                        <PropertyColumn Property="@(c => c.Nombre)" Title="Nombre" Sortable="true" />
+                        <PropertyColumn Property="@(c => c.PartiduraMinima)" Title="Mínima (%)" Sortable="true" />
+                        <PropertyColumn Property="@(c => c.PartiduraMaxima)" Title="Máxima (%)" Sortable="true" />
+                        <TemplateColumn Title="Estado" Sortable="true" SortBy="@(GridSort<CategoriasArroz>.ByDescending(c => c.Activo))">
+                            @if (context.Activo)
+                            {
+                                <span class="badge-activo">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="badge-inactivo">Inactivo</span>
+                            }
+                        </TemplateColumn>
+                        <TemplateColumn Title="Opciones">
+                            <a href="/CategoriaArroz/Modificar/@context.CategoriaArrozId" class="btn btn-sm btn-outline-navy bi bi-pencil-square" title="Modificar"></a>
+                        </TemplateColumn>
+                    </QuickGrid>
+                </div>
+            }
+>>>>>>> origin/main
+        </div>
+
+        <div class="card-footer d-flex justify-content-between align-items-center px-4 py-3 bg-light">
+            <label class="mb-0"><strong>Cantidad: </strong> @(itemsQueryable?.Count() ?? 0)</label>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<CategoriasArroz> ListaCategorias { get; set; } = new();
+    private IQueryable<CategoriasArroz>? itemsQueryable = Enumerable.Empty<CategoriasArroz>().AsQueryable();
+    private string Filtro { get; set; } = string.Empty;
+    private string ValorFiltro { get; set; } = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarCategoriasAsync(c => true);
+    }
+
+    private async Task OnInputKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await Buscar();
+        }
+    }
+
+    private async Task Buscar()
+    {
+        if (Filtro == "Todos")
+        {
+            ValorFiltro = string.Empty;
+            await CargarCategoriasAsync(c => true);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(ValorFiltro))
+        {
+            toastService.ShowError("Ingrese un término de búsqueda para filtrar.");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(Filtro))
+        {
+            toastService.ShowError("Debe seleccionar un filtro de búsqueda.");
+            return;
+        }
+
+        var termino = ValorFiltro.Trim();
+        var terminoLower = termino.ToLower();
+
+        if (Filtro == "Id")
+        {
+            await CargarCategoriasAsync(c => c.CategoriaArrozId.ToString().Contains(termino));
+        }
+        else if (Filtro == "Nombre")
+        {
+            await CargarCategoriasAsync(c => c.Nombre.ToLower().Contains(terminoLower));
+        }
+        else
+        {
+            toastService.ShowError("Debe seleccionar un filtro de búsqueda válido.");
+            return;
+        }
+
+        if (ListaCategorias.Count == 0)
+        {
+            toastService.ShowError("No se encontraron categorías de arroz con los criterios indicados.");
+        }
+    }
+
+    private async Task CargarCategoriasAsync(System.Linq.Expressions.Expression<Func<CategoriasArroz, bool>> predicado)
+    {
+        var result = await categoriasService.GetList(predicado);
+        result.OnSuccess(lista =>
+        {
+            ListaCategorias = lista ?? new List<CategoriasArroz>();
+            itemsQueryable = ListaCategorias.AsQueryable();
+        });
+        result.OnFailure(error =>
+        {
+            ListaCategorias = new List<CategoriasArroz>();
+            itemsQueryable = Enumerable.Empty<CategoriasArroz>().AsQueryable();
+            toastService.ShowError(error.Description);
+        });
+    }
+}

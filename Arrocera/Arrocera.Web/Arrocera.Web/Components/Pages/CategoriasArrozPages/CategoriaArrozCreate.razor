@@ -1,0 +1,93 @@
+﻿@page "/CategoriasArroz/Crear"
+@layout MainLayout
+@rendermode InteractiveServer
+
+@attribute [Authorize(Roles = "Administrador")]
+@inject CategoriasArrozService categoriasService
+@inject ToastService toastService
+@inject NavigationManager navigationManager
+
+<PageTitle>Crear Categoría de Arroz - Arrocera Duarte SRL</PageTitle>
+
+<EditForm Model="Categoria" OnValidSubmit="Guardar">
+    <DataAnnotationsValidator />
+
+    <div class="container mt-4 mb-5">
+        <div class="card shadow-lg categoria-card">
+            <div class="card-header categoria-card-header text-center py-3">
+                <h5 class="card-title mb-0 fw-bold">Crear Categor&iacute;a de Arroz</h5>
+            </div>
+
+            <div class="card-body px-4 py-4">
+                <div class="mb-3">
+                    <label class="form-label"><strong>Nombre</strong></label>
+                    <InputText class="form-control" @bind-Value="Categoria.Nombre" placeholder="Ej. Selecto, Premium, Grano Largo" />
+                    <ValidationMessage For="() => Categoria.Nombre" class="text-danger small" />
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"><strong>Partidura M&iacute;nima (%)</strong></label>
+                        <InputNumber class="form-control" @bind-Value="Categoria.PartiduraMinima" />
+                        <ValidationMessage For="() => Categoria.PartiduraMinima" class="text-danger small" />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"><strong>Partidura M&aacute;xima (%)</strong></label>
+                        <InputNumber class="form-control" @bind-Value="Categoria.PartiduraMaxima" />
+                        <ValidationMessage For="() => Categoria.PartiduraMaxima" class="text-danger small" />
+                    </div>
+                </div>
+
+                <div class="form-check mt-3">
+                    <InputCheckbox class="form-check-input" id="categoriaActiva" @bind-Value="Categoria.Activo" />
+                    <label class="form-check-label fw-semibold" for="categoriaActiva">Activo</label>
+                </div>
+            </div>
+
+            <div class="card-footer text-center py-3 bg-light">
+                <a href="/CategoriasArroz" class="btn btn-secondary me-2">
+                    <span class="bi bi-arrow-left me-1"></span> Volver
+                </a>
+                <button type="submit" class="btn btn-navy" disabled="@isSaving">
+                    <span class="bi bi-floppy me-1"></span> @(isSaving ? "Guardando..." : "Guardar")
+                </button>
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    private CategoriasArroz Categoria = new CategoriasArroz();
+    private bool isSaving;
+
+    private async Task Guardar()
+    {
+        if (isSaving)
+            return;
+
+        isSaving = true;
+
+        try
+        {
+            Categoria.Nombre = Categoria.Nombre.Trim();
+
+            var crearResult = await categoriasService.Guardar(Categoria);
+
+            crearResult.OnSuccess(() =>
+            {
+                toastService.ShowSuccess("Categoría de arroz guardada correctamente.");
+                navigationManager.NavigateTo("/CategoriasArroz");
+            });
+
+            crearResult.OnFailure(() =>
+            {
+                toastService.ShowError("No se pudo guardar la Categoría de arroz.");
+            });
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+}

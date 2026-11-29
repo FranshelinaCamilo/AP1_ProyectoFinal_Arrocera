@@ -1,0 +1,203 @@
+﻿@page "/PruebasLaboratorio"
+@rendermode InteractiveServer
+
+@attribute [Authorize(Roles = "Administrador")]
+@inject PruebasLaboratorioService pruebasService
+@inject ToastService toastService
+
+<PageTitle>Pruebas de Laboratorio - Arrocera Duarte SRL</PageTitle>
+
+<div class="container mt-4 mb-5">
+    <div class="card shadow-lg pruebas-card">
+        <div class="card-header pruebas-card-header d-flex justify-content-between align-items-center py-3 px-4">
+            <h5 class="card-title mb-0 fw-bold">Registro de Pruebas de Laboratorio</h5>
+            <a href="/PruebasLaboratorio/Crear" class="btn btn-navy">
+                <span class="bi bi-plus-square me-1"></span> Crear
+            </a>
+        </div>
+
+        <div class="card-body px-4 py-3">
+            <div class="row">
+                <div class="col-md-3 col-sm-6">
+                    <label class="col-form-label"><strong>Filtrar por</strong></label>
+                </div>
+
+                <div class="col-md-4 col-sm-6">
+                    <label class="col-form-label"><strong>Búsqueda</strong></label>
+                </div>
+            </div>
+
+            <div class="row align-items-center g-2">
+                <div class="col-md-3 col-sm-6">
+                    <InputSelect class="form-select" @bind-Value="Filtro">
+                        <option value="" selected disabled>Elija una opción</option>
+                        <option value="Todos">Todas las pruebas</option>
+                        <option value="Id">Id</option>
+                        <option value="Ticket">No. Ticket</option>
+                        <option value="Categoria">Categoría</option>
+                        <option value="Analista">Analista</option>
+                        <option value="Estado">Estado</option>
+                    </InputSelect>
+                </div>
+
+                <div class="col-md-4 col-sm-6">
+                    <div class="input-group">
+                        <input class="form-control"
+                               @bind="ValorFiltro"
+                               @bind:event="oninput"
+                               @onkeydown="OnInputKeyDown"
+                               placeholder="Buscar..." />
+                        <button type="button" class="btn btn-outline-navy bi bi-search" @onclick="Buscar" title="Buscar"></button>
+                    </div>
+                </div>
+            </div>
+
+            @if (ListaPruebas.Count == 0)
+            {
+                <div class="text-center py-5 my-3 border rounded-3 bg-light text-muted">
+                    <i class="bi bi-clipboard2-pulse fs-2 d-block mb-2"></i>
+                    @if (string.IsNullOrWhiteSpace(ValorFiltro))
+                    {
+                        <p class="mb-0 fw-semibold">No hay pruebas de laboratorio registradas.</p>
+                    }
+                    else
+                    {
+                        <p class="mb-0 fw-semibold">No se encontraron pruebas de laboratorio que coincidan con la búsqueda.</p>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="grid mt-3 table-responsive pruebas-grid-scroll">
+                    <QuickGrid Items="@itemsQueryable" Class="table table-hover align-middle mb-0">
+                        <PropertyColumn Property="@(p => p.PruebaLaboratorioId)" Title="Id" Sortable="true" />
+                        <PropertyColumn Property="@(p => p.TicketPesaje != null ? p.TicketPesaje.NumeroTicket : p.TicketPesajeId.ToString())" Title="Ticket" Sortable="true" Align="Align.Left" />
+                        <PropertyColumn Property="@(p => p.CategoriaArroz != null ? p.CategoriaArroz.Nombre : "—")" Title="Categoría" Sortable="true" Align="Align.Left" />
+                        <PropertyColumn Property="@(p => p.Analista != null && !string.IsNullOrWhiteSpace(p.Analista.NombreCompleto) ? p.Analista.NombreCompleto : (p.Analista != null ? p.Analista.Email : "—"))" Title="Analista" Sortable="true" Align="Align.Left" />
+                        <PropertyColumn Property="@(p => p.PesoSeco)" Title="Peso Seco" Sortable="true" Format="N2" Align="Align.Left" />
+                        <PropertyColumn Property="@(p => p.PorcentajeSeco)" Title="% Seco" Sortable="true" Format="N2" Align="Align.Left" />
+                        <TemplateColumn Title="Fecha Prueba" Sortable="true" SortBy="@(GridSort<PruebasLaboratorio>.ByDescending(p => p.FechaHoraPrueba))">
+                            @(context.FechaHoraPrueba.HasValue ? context.FechaHoraPrueba.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm") : "—")
+                        </TemplateColumn>
+                        <TemplateColumn Title="Estado" Sortable="true" SortBy="@(GridSort<PruebasLaboratorio>.ByAscending(p => p.Estado))">
+                            <span class="badge-estado @GetBadgeClass(context.Estado)">@context.Estado</span>
+                        </TemplateColumn>
+                        <TemplateColumn Title="Opciones">
+                            <a href="/PruebaLaboratorio/Modificar/@context.PruebaLaboratorioId" class="btn btn-sm btn-outline-navy bi bi-pencil-square" title="Modificar"></a>
+                        </TemplateColumn>
+                    </QuickGrid>
+                </div>
+            }
+        </div>
+
+        <div class="card-footer d-flex justify-content-between align-items-center px-4 py-3 bg-light">
+            <label class="mb-0"><strong>Cantidad: </strong> @ListaPruebas.Count</label>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<PruebasLaboratorio> ListaPruebas { get; set; } = new();
+    private IQueryable<PruebasLaboratorio> itemsQueryable = Enumerable.Empty<PruebasLaboratorio>().AsQueryable();
+
+    private string Filtro { get; set; } = string.Empty;
+    private string ValorFiltro { get; set; } = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarPruebasAsync(p => true);
+    }
+
+    private async Task OnInputKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await Buscar();
+        }
+    }
+
+    private async Task Buscar()
+    {
+        if (Filtro == "Todos")
+        {
+            ValorFiltro = string.Empty;
+            await CargarPruebasAsync(p => true);
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(ValorFiltro))
+        {
+            toastService.ShowError("Ingrese un término de búsqueda para filtrar.");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(Filtro))
+        {
+            toastService.ShowError("Debe seleccionar un filtro de búsqueda.");
+            return;
+        }
+
+        var termino = ValorFiltro.Trim();
+        var terminoLower = termino.ToLower();
+
+        if (Filtro == "Id")
+        {
+            await CargarPruebasAsync(p => p.PruebaLaboratorioId.ToString().Contains(termino));
+        }
+        else if (Filtro == "Ticket")
+        {
+            await CargarPruebasAsync(p =>
+                (p.TicketPesaje != null && p.TicketPesaje.NumeroTicket.ToLower().Contains(terminoLower)) ||
+                p.TicketPesajeId.ToString().Contains(termino));
+        }
+        else if (Filtro == "Categoria")
+        {
+            await CargarPruebasAsync(p =>
+                p.CategoriaArroz != null && p.CategoriaArroz.Nombre.ToLower().Contains(terminoLower));
+        }
+        else if (Filtro == "Analista")
+        {
+            await CargarPruebasAsync(p =>
+                p.Analista != null &&
+                ((p.Analista.NombreCompleto != null && p.Analista.NombreCompleto.ToLower().Contains(terminoLower)) ||
+                 (p.Analista.Email != null && p.Analista.Email.ToLower().Contains(terminoLower))));
+        }
+        else if (Filtro == "Estado")
+        {
+            await CargarPruebasAsync(p => p.Estado.ToLower().Contains(terminoLower));
+        }
+        else
+        {
+            toastService.ShowError("Debe seleccionar un filtro de búsqueda válido.");
+            return;
+        }
+
+        if (ListaPruebas.Count == 0)
+        {
+            toastService.ShowError("No se encontraron pruebas de laboratorio con los criterios indicados.");
+        }
+    }
+
+    private async Task CargarPruebasAsync(System.Linq.Expressions.Expression<Func<PruebasLaboratorio, bool>> predicado)
+    {
+        var result = await pruebasService.GetList(predicado);
+        result.OnSuccess(lista =>
+        {
+            ListaPruebas = lista ?? new List<PruebasLaboratorio>();
+            itemsQueryable = ListaPruebas.AsQueryable();
+        });
+        result.OnFailure(error =>
+        {
+            ListaPruebas = new List<PruebasLaboratorio>();
+            itemsQueryable = Enumerable.Empty<PruebasLaboratorio>().AsQueryable();
+            toastService.ShowError(error.Description);
+        });
+    }
+
+    private static string GetBadgeClass(string? estado) => estado switch
+    {
+        "Completada" => "badge-completada",
+        "Pendiente" => "badge-pendiente",
+        _ => "badge-pendiente"
+    };
+}
