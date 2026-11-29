@@ -1,0 +1,193 @@
+﻿.usuarios-card {
+    border: 1.5px solid #94a3b8;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.usuarios-card-header {
+    background-color: #f4f6fb;
+    border-bottom: 1px solid #cbd5e1;
+    color: #06093D;
+}
+
+.usuarios-grid-scroll {
+    max-height: 420px;
+    overflow-y: auto;
+    overflow-x: auto;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+}
+
+    .usuarios-grid-scroll thead th,
+    .usuarios-grid-scroll ::deep thead th {
+        position: sticky;
+        top: 0;
+        background-color: #f4f6fb;
+        color: #06093D;
+        z-index: 2;
+        padding: 1rem 0.85rem;
+        box-shadow: inset 0 -1px 0 #cbd5e1;
+    }
+
+    .usuarios-grid-scroll tbody tr,
+    .usuarios-grid-scroll ::deep tbody tr {
+        height: 68px;
+    }
+
+    .usuarios-grid-scroll tbody td,
+    .usuarios-grid-scroll ::deep tbody td {
+        padding-top: 1.25rem !important;
+        padding-bottom: 1.25rem !important;
+        padding-left: 0.85rem;
+        padding-right: 0.85rem;
+        vertical-align: middle;
+    }
+
+    .usuarios-grid-scroll tbody tr:last-child td,
+    .usuarios-grid-scroll ::deep tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+.user-avatar-sm {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid #0A0C2E;
+    background-color: #ffffff;
+    flex-shrink: 0;
+}
+
+.user-initials-sm {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background-color: #0A0C2E;
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.badge-activo {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    font-weight: 600;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+}
+
+.badge-inactivo {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+    font-weight: 600;
+    padding: 0.3rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+}
+
+.badge-sesion {
+    background-color: #dce2f5;
+    color: #06093D;
+    border: 1px solid #94a3b8;
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+}
+
+.btn-navy {
+    background-color: #0A0C2E;
+    border-color: #0A0C2E;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+    .btn-navy:hover,
+    .btn-navy:focus {
+        background-color: #06093D;
+        border-color: #06093D;
+        color: #ffffff;
+    }
+
+.btn-outline-navy {
+    border-color: #0A0C2E;
+    color: #0A0C2E;
+}
+
+    .btn-outline-navy:hover,
+    .btn-outline-navy:focus {
+        background-color: #0A0C2E;
+        border-color: #0A0C2E;
+        color: #ffffff;
+    }
+
+.usuarios-grid-scroll ::deep .btn-toggle-off {
+    background-color: #ffffff;
+    border: 1.5px solid #dc2626;
+    color: #dc2626;
+    font-weight: 600;
+    font-size: 0.82rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 8px;
+}
+
+    .usuarios-grid-scroll ::deep .btn-toggle-off:hover,
+    .usuarios-grid-scroll ::deep .btn-toggle-off:focus {
+        background-color: #dc2626;
+        color: #ffffff;
+    }
+
+.usuarios-grid-scroll ::deep .btn-toggle-on {
+    background-color: #ffffff;
+    border: 1.5px solid #166534;
+    color: #166534;
+    font-weight: 600;
+    font-size: 0.82rem;
+    padding: 0.3rem 0.75rem;
+    border-radius: 8px;
+}
+
+    .usuarios-grid-scroll ::deep .btn-toggle-on:hover,
+    .usuarios-grid-scroll ::deep .btn-toggle-on:focus {
+        background-color: #166534;
+        color: #ffffff;
+    }
+.usuarios-grid-scroll ::deep .user-avatar-sm,
+.user-avatar-sm {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    max-width: 36px !important;
+    max-height: 36px !important;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1.5px solid #0A0C2E;
+    background-color: #ffffff;
+    flex-shrink: 0;
+    display: block;
+}
+
+.usuarios-grid-scroll ::deep .user-initials-sm,
+.user-initials-sm {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    border-radius: 50%;
+    background-color: #0A0C2E;
+    color: #ffffff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}

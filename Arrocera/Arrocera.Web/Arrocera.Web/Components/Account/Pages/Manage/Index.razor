@@ -15,47 +15,26 @@
 <PageTitle>Mi perfil - Arrocera Duarte SRL</PageTitle>
 
 <style>
-    .profile-page-container {
-        width: 100%;
-        max-width: 1120px;
-        margin: 1.5rem auto 3rem auto;
-        padding: 0 1rem;
-    }
-
-    @@media (min-width: 992px) {
-        .profile-page-container {
-            width: 80%;
-        }
-    }
-
-    .profile-header {
-        border-bottom: 2px solid #cbd5e1;
-        padding-bottom: 0.85rem;
-        margin-bottom: 1.5rem;
-    }
-
-    .profile-card {
-        width: 100%;
-        background: #ffffff;
+    .manage-card {
         border: 1.5px solid #94a3b8;
-        border-radius: 16px;
+        border-radius: 14px;
         overflow: hidden;
-        box-shadow: 0 12px 30px rgba(6, 9, 61, 0.08);
     }
 
-    .profile-card-top {
+    .manage-card-header {
         background-color: #f4f6fb;
         border-bottom: 1px solid #cbd5e1;
-        padding: 1.5rem 2.25rem;
+        color: #06093D;
     }
 
-    .profile-card-body {
-        padding: 2.25rem;
+    .manage-avatar-box {
+        background-color: #f8fafc;
+        border: 1px solid #cbd5e1;
     }
 
     .avatar-preview {
-        width: 120px;
-        height: 120px;
+        width: 110px;
+        height: 110px;
         border-radius: 50%;
         object-fit: cover;
         border: 3px solid #0A0C2E;
@@ -64,12 +43,12 @@
     }
 
     .avatar-fallback {
-        width: 120px;
-        height: 120px;
+        width: 110px;
+        height: 110px;
         border-radius: 50%;
         background-color: #0A0C2E;
         color: #ffffff;
-        font-size: 2.15rem;
+        font-size: 2rem;
         font-weight: 700;
         display: inline-flex;
         align-items: center;
@@ -83,7 +62,7 @@
         border-color: #0A0C2E;
         color: #ffffff;
         font-weight: 600;
-        padding: 0.8rem 1.5rem;
+        padding: 0.75rem 1.5rem;
         border-radius: 10px;
         transition: background-color 0.15s ease, border-color 0.15s ease;
     }
@@ -94,79 +73,60 @@
             border-color: #06093D;
             color: #ffffff;
         }
-
-    .form-control {
-        border-radius: 10px;
-        border-color: #94a3b8;
-        color: #0A0C2E;
-        padding-top: 1.625rem;
-        padding-bottom: 0.625rem;
-        min-height: 58px;
-    }
-
-        .form-control:focus {
-            border-color: #06093D;
-            box-shadow: 0 0 0 0.2rem rgba(6, 9, 61, 0.15);
-        }
-
-    input[type="file"].form-control {
-        padding-top: 0.6rem;
-        padding-bottom: 0.6rem;
-        min-height: auto;
-    }
 </style>
 
-<div class="profile-page-container">
-    <div class="profile-header">
-        <h3 class="fw-bold mb-1" style="color: #06093D;">Mi perfil</h3>
-        <p class="small mb-0" style="color: #11184A;">Administra tu información personal y fotografía de usuario</p>
-    </div>
+<div class="container mt-4 mb-5">
+    <div class="card shadow-lg manage-card">
+        <div class="card-header manage-card-header d-flex justify-content-between align-items-center py-3 px-4">
+            <div>
+                <h5 class="card-title mb-0 fw-bold">Mi perfil</h5>
+                <small class="text-muted">Administra tu informaci&oacute;n personal y fotograf&iacute;a de usuario</small>
+            </div>
+        </div>
 
-    <StatusMessage />
+        <div class="card-body px-4 py-4">
+            <StatusMessage />
 
-    <div class="profile-card">
-        <EditForm Model="Input"
-                  FormName="profile"
-                  OnValidSubmit="OnValidSubmitAsync"
-                  method="post"
-                  enctype="multipart/form-data">
-            <DataAnnotationsValidator />
+            <EditForm Model="Input"
+                      FormName="profile"
+                      OnValidSubmit="OnValidSubmitAsync"
+                      method="post"
+                      enctype="multipart/form-data">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="text-danger small mb-3" role="alert" />
 
-            <div class="profile-card-top">
-                <div class="d-flex flex-column flex-sm-row align-items-center gap-4">
-                    @if (!string.IsNullOrWhiteSpace(avatarUrl))
-                    {
-                        <img src="@avatarUrl" alt="Foto de perfil" class="avatar-preview" />
-                    }
-                    else
-                    {
-                        <div class="avatar-fallback">
-                            @GetInitials(Input.NombreCompleto ?? username)
-                        </div>
-                    }
-
-                    <div class="flex-grow-1 w-100 text-center text-sm-start">
-                        <div class="fw-bold mb-1" style="color: #06093D; font-size: 1.05rem;">
-                            @(string.IsNullOrWhiteSpace(Input.NombreCompleto) ? username : Input.NombreCompleto)
-                        </div>
-                        @if (!string.IsNullOrWhiteSpace(Input.Cargo))
+                <div class="manage-avatar-box p-3 mb-4 rounded-3">
+                    <div class="d-flex flex-column flex-sm-row align-items-center gap-4">
+                        @if (!string.IsNullOrWhiteSpace(avatarUrl))
                         {
-                            <div class="small mb-2" style="color: #11184A;">@Input.Cargo</div>
+                            <img src="@avatarUrl" alt="Foto de perfil" class="avatar-preview" />
                         }
-                        <label for="avatarFile" class="form-label fw-semibold small mb-1" style="color: #06093D;">
-                            Foto de perfil (JPG, PNG, WEBP — máx. 2 MB)
-                        </label>
-                        <input type="file"
-                               id="avatarFile"
-                               name="avatarFile"
-                               accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                               class="form-control" />
+                        else
+                        {
+                            <div class="avatar-fallback">
+                                @GetInitials(Input.NombreCompleto ?? username)
+                            </div>
+                        }
+
+                        <div class="flex-grow-1 w-100 text-center text-sm-start">
+                            <div class="fw-bold mb-1" style="color: #06093D; font-size: 1.05rem;">
+                                @(string.IsNullOrWhiteSpace(Input.NombreCompleto) ? username : Input.NombreCompleto)
+                            </div>
+                            @if (!string.IsNullOrWhiteSpace(Input.Cargo))
+                            {
+                                <div class="small text-muted mb-2">@Input.Cargo</div>
+                            }
+                            <label for="avatarFile" class="form-label fw-semibold small mb-1" style="color: #06093D;">
+                                Foto de perfil (JPG, PNG, WEBP &mdash; m&aacute;x. 2 MB)
+                            </label>
+                            <input type="file"
+                                   id="avatarFile"
+                                   name="avatarFile"
+                                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                                   class="form-control" />
+                        </div>
                     </div>
                 </div>
-            </div>
-
-            <div class="profile-card-body">
-                <ValidationSummary class="text-danger small mb-3" role="alert" />
 
                 <div class="form-floating mb-3">
                     <input type="text"
@@ -200,18 +160,18 @@
                     <InputText @bind-Value="Input.PhoneNumber"
                                id="Input.PhoneNumber"
                                class="form-control"
-                               placeholder="Teléfono" />
-                    <label for="Input.PhoneNumber" class="form-label">Teléfono</label>
+                               placeholder="Tel&eacute;fono" />
+                    <label for="Input.PhoneNumber" class="form-label">Tel&eacute;fono</label>
                     <ValidationMessage For="() => Input.PhoneNumber" class="text-danger small" />
                 </div>
 
-                <div class="d-flex justify-content-center">
-                    <button type="submit" class="btn btn-lg btn-arrocera-primary px-5">
-                        Guardar cambios
+                <div class="d-flex justify-content-end">
+                    <button type="submit" class="btn btn-arrocera-primary px-4">
+                        <span class="bi bi-check-lg me-1"></span> Guardar cambios
                     </button>
                 </div>
-            </div>
-        </EditForm>
+            </EditForm>
+        </div>
     </div>
 </div>
 

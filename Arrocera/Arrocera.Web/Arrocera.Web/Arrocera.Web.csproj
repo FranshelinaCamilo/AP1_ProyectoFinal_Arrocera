@@ -20,6 +20,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Components\Pages\ClientesPages\Clientes.razor.css\" />
+    <Folder Include="Components\Pages\ClientesPages\Clientes.razor\" />
     <Folder Include="wwwroot\lib\imagenes\" />
   </ItemGroup>
 
