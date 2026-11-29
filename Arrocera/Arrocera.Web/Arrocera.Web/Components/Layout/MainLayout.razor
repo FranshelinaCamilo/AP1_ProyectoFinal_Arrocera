@@ -1,11 +1,14 @@
 ﻿@inherits LayoutComponentBase
 
 <div class="page">
+
     <div class="sidebar">
         <NavMenu />
     </div>
 
     <main>
+        <Toasts Placement="ToastsPlacement.TopRight" AutoHide="true" Delay="4000" class="p-3" />
+
         <article class="content px-4">
             @Body
         </article>
