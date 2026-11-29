@@ -287,7 +287,6 @@
             FechaHoraPrueba = DateTime.Now,
             PesoMuestraInicial = MuestraInicialFija,
             PesoMuestraFinal = 0,
-            Impurezas = 0,
             Estado = "Pendiente",
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
@@ -424,7 +423,6 @@
 
             prueba.PesoMuestraInicial = MuestraInicialFija;
             RecalcularPesoMuestraFinal();
-            prueba.Impurezas = 0;
             prueba.FechaHoraPrueba ??= DateTime.Now;
             prueba.CreatedAt = DateTime.UtcNow;
             prueba.UpdatedAt = DateTime.UtcNow;
