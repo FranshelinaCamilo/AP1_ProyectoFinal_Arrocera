@@ -3,11 +3,14 @@
 @using System.ComponentModel.DataAnnotations
 @using System.Text
 @using System.Text.Encodings.Web
+@using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.AspNetCore.WebUtilities
 @using Arrocera.Web.Data
 
+@attribute [Authorize(Roles = "Administrador")]
 @inject UserManager<ApplicationUser> UserManager
+@inject RoleManager<IdentityRole> RoleManager
 @inject IUserStore<ApplicationUser> UserStore
 @inject IEmailSender<ApplicationUser> EmailSender
 @inject ILogger<Register> Logger
@@ -105,8 +108,8 @@
             </div>
 
             <div class="form-floating mb-3">
-                <InputSelect class="form-select" @bind-Value="Input.Cargo" placeholder="Ej. Analista de Calidad">
-                    <option value="" selected>Elija una opci&oacute;n</option>
+                <InputSelect id="Input.Cargo" class="form-select" @bind-Value="Input.Cargo">
+                    <option value="">Elija una opci&oacute;n</option>
                     <option value="Administrador">Administrador</option>
                     <option value="Analista">Analista</option>
                 </InputSelect>
@@ -174,10 +177,11 @@
 
     public async Task RegisterUser(EditContext editContext)
     {
+        var rolCargo = Input.Cargo.Trim();
         var user = CreateUser();
 
         user.NombreCompleto = Input.NombreCompleto.Trim();
-        user.Cargo = string.IsNullOrWhiteSpace(Input.Cargo) ? null : Input.Cargo.Trim();
+        user.Cargo = rolCargo;
         user.Activo = true;
         user.FechaCreacion = DateTime.UtcNow;
         user.EmailConfirmed = true;
@@ -193,7 +197,27 @@
             return;
         }
 
-        Logger.LogInformation("User created a new account with password.");
+        if (!string.IsNullOrWhiteSpace(rolCargo))
+        {
+            if (!await RoleManager.RoleExistsAsync(rolCargo))
+            {
+                var createRoleResult = await RoleManager.CreateAsync(new IdentityRole(rolCargo));
+                if (!createRoleResult.Succeeded)
+                {
+                    identityErrors = createRoleResult.Errors;
+                    return;
+                }
+            }
+
+            var addRoleResult = await UserManager.AddToRoleAsync(user, rolCargo);
+            if (!addRoleResult.Succeeded)
+            {
+                identityErrors = addRoleResult.Errors;
+                return;
+            }
+        }
+
+        Logger.LogInformation("User created a new account with password and role {Role}.", rolCargo);
 
         var userId = await UserManager.GetUserIdAsync(user);
         var code = await UserManager.GenerateEmailConfirmationTokenAsync(user);
@@ -236,9 +260,10 @@
         [Display(Name = "Nombre completo")]
         public string NombreCompleto { get; set; } = "";
 
+        [Required(ErrorMessage = "El cargo es obligatorio.")]
         [StringLength(80, ErrorMessage = "El {0} no puede superar los {1} caracteres.")]
         [Display(Name = "Cargo")]
-        public string? Cargo { get; set; }
+        public string Cargo { get; set; } = "";
 
         [Required(ErrorMessage = "El correo electrónico es obligatorio.")]
         [EmailAddress(ErrorMessage = "Ingresa un correo electrónico válido.")]
