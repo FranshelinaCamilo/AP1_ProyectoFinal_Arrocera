@@ -15,6 +15,9 @@ builder.Services.AddRazorComponents()
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddScoped<IdentityRedirectManager>();
 builder.Services.AddScoped<AuthenticationStateProvider, IdentityRevalidatingAuthenticationStateProvider>();
+builder.Services.AddScoped<VariedadesService>();
+builder.Services.AddScoped<CategoriasArrozService>();
+builder.Services.AddScoped<TicketsPesajeService>();
 
 builder.Services.AddAuthentication(options =>
     {

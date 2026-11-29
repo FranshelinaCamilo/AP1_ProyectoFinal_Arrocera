@@ -7,5 +7,11 @@ namespace Arrocera.Web.Data;
 public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : IdentityDbContext<ApplicationUser>(options)
 {
     public DbSet<Clientes> Clientes { get; set; } = null!;
+<<<<<<< HEAD
     public DbSet<Observaciones> Observaciones { get; set; } = null!;
+=======
+    public DbSet<Variedades> Variedades { get; set; } = null!;
+    public DbSet<CategoriasArroz> CategoriasArroz { get; set; } = null!;
+    public DbSet<TicketsPesaje> TicketsPesaje { get; set; } = null!;
+>>>>>>> b39728a (AgregarCategoriasTicketsVariedades)
 }

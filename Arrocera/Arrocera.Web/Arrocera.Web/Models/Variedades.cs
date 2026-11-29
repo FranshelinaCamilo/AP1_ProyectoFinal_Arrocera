@@ -1,6 +1,21 @@
-﻿namespace Arrocera.Web.Models
+﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
+
+namespace Arrocera.Web.Models;
+
+[Index(nameof(Nombre), IsUnique = true)]
+public class Variedades
 {
-    public class Variedades
-    {
-    }
+    [Key]
+    public int VariedadId { get; set; }
+
+    [Required(ErrorMessage = "Este campo es obligatorio")]
+
+    [StringLength(100, ErrorMessage = "El nombre no puede exceder 100 caracteres")]
+    public string Nombre { get; set; } = null!;
+
+    [StringLength(50, ErrorMessage = "El código no puede exceder 50 caracteres")]
+    public string? Codigo { get; set; }
+
+    public bool Activo { get; set; } = true;
 }

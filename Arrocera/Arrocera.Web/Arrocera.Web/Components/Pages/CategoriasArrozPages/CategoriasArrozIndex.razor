@@ -1,5 +1,182 @@
-﻿<h3>CategoriasArrozIndex</h3>
+﻿@page "/CategoriasArroz"
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.QuickGrid
+@using BlazorBootstrap
+@using Arrocera.Web.Models
+@using Arrocera.Web.Services
+@using Arrocera.Web.Extentors
+
+@attribute [Authorize]
+@inject CategoriasArrozService categoriasService
+@inject ToastService toastService
+
+<PageTitle>Categorías de Arroz - Arrocera Duarte SRL</PageTitle>
+
+<style>
+    .arrocera-card {
+        border: 1.5px solid #94a3b8;
+        border-radius: 14px;
+        overflow: hidden;
+    }
+
+    .arrocera-card-header {
+        background-color: #f4f6fb;
+        border-bottom: 1px solid #cbd5e1;
+        color: #06093D;
+    }
+
+    .btn-navy {
+        background-color: #0A0C2E;
+        border-color: #0A0C2E;
+        color: #ffffff;
+    }
+
+        .btn-navy:hover,
+        .btn-navy:focus {
+            background-color: #06093D;
+            border-color: #06093D;
+            color: #ffffff;
+        }
+
+    .btn-outline-navy {
+        border-color: #0A0C2E;
+        color: #0A0C2E;
+    }
+
+        .btn-outline-navy:hover,
+        .btn-outline-navy:focus {
+            background-color: #0A0C2E;
+            border-color: #0A0C2E;
+            color: #ffffff;
+        }
+
+    .badge-activo {
+        background-color: #dcfce7;
+        color: #166534;
+        border: 1px solid #86efac;
+        font-weight: 600;
+        padding: 0.3rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+    }
+
+    .badge-inactivo {
+        background-color: #fee2e2;
+        color: #991b1b;
+        border: 1px solid #fca5a5;
+        font-weight: 600;
+        padding: 0.3rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+    }
+</style>
+
+<div class="container mt-4 mb-5">
+    <div class="card shadow-lg arrocera-card">
+        <div class="card-header arrocera-card-header d-flex justify-content-between align-items-center py-3 px-4">
+            <h5 class="card-title mb-0 fw-bold">Categorías de Arroz</h5>
+            <a href="/CategoriaArroz/Crear" class="btn btn-navy">
+                <span class="bi bi-plus-square me-1"></span> Crear
+            </a>
+        </div>
+
+        <div class="card-body px-4 py-3">
+            <div class="row mb-3">
+                <div class="col-md-3 col-sm-6">
+                    <label class="col-form-label"><strong>Filtrar por</strong></label>
+                    <InputSelect class="form-select" @bind-Value="Filtro">
+                        <option value="" selected disabled>Elija una opción</option>
+                        <option value="Id">Id</option>
+                        <option value="Nombre">Nombre</option>
+                    </InputSelect>
+                </div>
+                <div class="col-md-4 col-sm-6">
+                    <label class="col-form-label"><strong>Búsqueda</strong></label>
+                    <div class="input-group">
+                        <input class="form-control" @bind="ValorFiltro" @bind:event="oninput" placeholder="Buscar..." />
+                        <button type="button" class="btn btn-outline-navy bi bi-search" @onclick="Buscar" title="Buscar"></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid mt-3 table-responsive">
+                <QuickGrid Items="@itemsQueryable" Class="table table-hover align-middle mb-0">
+                    <PropertyColumn Property="@(c => c.CategoriaArrozId)" Title="Id" Sortable="true" />
+                    <PropertyColumn Property="@(c => c.Nombre)" Title="Nombre" Sortable="true" />
+                    <PropertyColumn Property="@(c => c.PartiduraMinima)" Title="Mínima (%)" Sortable="true" />
+                    <PropertyColumn Property="@(c => c.PartiduraMaxima)" Title="Máxima (%)" Sortable="true" />
+                    <TemplateColumn Title="Estado" Sortable="true" SortBy="@(GridSort<CategoriasArroz>.ByDescending(c => c.Activo))">
+                        @if (context.Activo)
+                        {
+                            <span class="badge-activo">Activo</span>
+                        }
+                        else
+                        {
+                            <span class="badge-inactivo">Inactivo</span>
+                        }
+                    </TemplateColumn>
+                    <TemplateColumn Title="Opciones">
+                        <a href="/CategoriaArroz/Modificar/@context.CategoriaArrozId" class="btn btn-sm btn-outline-navy bi bi-pencil-square" title="Modificar"></a>
+                    </TemplateColumn>
+                </QuickGrid>
+            </div>
+        </div>
+
+        <div class="card-footer d-flex justify-content-between align-items-center px-4 py-3 bg-light">
+            <label class="mb-0"><strong>Cantidad: </strong> @(itemsQueryable?.Count() ?? 0)</label>
+        </div>
+    </div>
+</div>
 
 @code {
+    private List<CategoriasArroz> ListaCategorias { get; set; } = new();
+    private IQueryable<CategoriasArroz>? itemsQueryable;
+    private string Filtro { get; set; } = string.Empty;
+    private string ValorFiltro { get; set; } = string.Empty;
 
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await categoriasService.GetList(c => true);
+        result.OnSuccess(lista => ListaCategorias = lista);
+        result.OnFailure(error => toastService.ShowError(error.Description));
+        itemsQueryable = ListaCategorias.AsQueryable();
+    }
+
+    private async Task Buscar()
+    {
+        if (string.IsNullOrWhiteSpace(ValorFiltro))
+        {
+            var result = await categoriasService.GetList(c => true);
+            result.OnSuccess(lista => ListaCategorias = lista);
+            result.OnFailure(error => toastService.ShowError(error.Description));
+        }
+        else if (Filtro == "Id")
+        {
+            var termino = ValorFiltro.Trim();
+            var result = await categoriasService.GetList(c => c.CategoriaArrozId.ToString().Contains(termino));
+            result.OnSuccess(lista => ListaCategorias = lista);
+            result.OnFailure(error => toastService.ShowError(error.Description));
+        }
+        else if (Filtro == "Nombre")
+        {
+            var termino = ValorFiltro.Trim().ToLower();
+            var result = await categoriasService.GetList(c => c.Nombre.ToLower().Contains(termino));
+            result.OnSuccess(lista => ListaCategorias = lista);
+            result.OnFailure(error => toastService.ShowError(error.Description));
+        }
+        else
+        {
+            toastService.ShowError("Debe seleccionar un filtro de búsqueda válido.");
+            return;
+        }
+
+        itemsQueryable = ListaCategorias.AsQueryable();
+
+        if (!ListaCategorias.Any())
+        {
+            toastService.ShowError("No se encontraron categorías de arroz con los criterios indicados.");
+        }
+    }
 }
