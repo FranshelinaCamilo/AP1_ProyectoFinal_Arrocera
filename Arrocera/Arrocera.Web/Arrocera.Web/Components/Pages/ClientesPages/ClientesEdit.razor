@@ -2,6 +2,7 @@
 @layout MainLayout
 @rendermode InteractiveServer
 
+@attribute [Authorize(Roles = "Administrador")]
 @inject ClientesService clientesService
 @inject ToastService toastService
 @inject NavigationManager navigationManager
@@ -40,12 +41,18 @@
                     <InputCheckbox class="form-check-input" id="clienteActivoEdit" @bind-Value="Cliente.Activo" />
                     <label class="form-check-label fw-semibold" for="clienteActivoEdit">Activo</label>
                 </div>
+            </div>
 
-                <div class="card-footer text-center mt-4 py-3 bg-light">
-                    <a href="/Clientes" class="btn btn-secondary mt-2"> <span class="bi bi-arrow-left"></span> Volver </a>
-                    <button type="submit" class="btn btn-navy bi bi-floppy mt-2" disabled="@isBusy"> Guardar </button>
-                    <button type="button" class="btn btn-danger bi bi-trash mt-2" data-bs-toggle="modal" data-bs-target="#modalEliminar" disabled="@isBusy"> Eliminar </button>
-                </div>
+            <div class="card-footer text-center py-3 bg-light">
+                <a href="/Clientes" class="btn btn-secondary me-2">
+                    <span class="bi bi-arrow-left me-1"></span> Volver
+                </a>
+                <button type="submit" class="btn btn-navy me-2" disabled="@isBusy">
+                    <span class="bi bi-floppy me-1"></span> Guardar
+                </button>
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalEliminar" disabled="@isBusy">
+                    <span class="bi bi-trash me-1"></span> Eliminar
+                </button>
             </div>
         </div>
     </div>
@@ -112,7 +119,7 @@
         {
             Cliente.Nombre = Cliente.Nombre.Trim();
             Cliente.Rnc = Cliente.Rnc.Trim();
-            Cliente.Telefono = string.IsNullOrWhiteSpace(Cliente.Telefono) ? null : Cliente.Telefono.Trim();
+            Cliente.Telefono = Cliente.Telefono.Trim();
             Cliente.UpdatedAt = DateTime.UtcNow;
 
             var resultModificado = await clientesService.Guardar(Cliente);

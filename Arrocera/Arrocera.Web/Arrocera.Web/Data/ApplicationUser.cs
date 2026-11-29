@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Identity;
+using System.ComponentModel.DataAnnotations;
 
 namespace Arrocera.Web.Data;
 
@@ -6,7 +7,9 @@ namespace Arrocera.Web.Data;
 public class ApplicationUser : IdentityUser
 {
     public string NombreCompleto { get; set; } = string.Empty;
-    public string? Cargo { get; set; }
+
+    [Required(ErrorMessage = "Este campo es obligatorio")]
+    public string Cargo { get; set; } = string.Empty;
     public string? AvatarUrl { get; set; }
     public bool Activo { get; set; } = true;
     public DateTime FechaCreacion { get; set; } = DateTime.UtcNow;

@@ -7,7 +7,9 @@
 @using Arrocera.Web.Data
 @using Arrocera.Web.Components.Layout
 
+@attribute [Authorize(Roles = "Administrador")]
 @inject UserManager<ApplicationUser> UserManager
+@inject RoleManager<IdentityRole> RoleManager
 @inject SignInManager<ApplicationUser> SignInManager
 @inject IWebHostEnvironment Environment
 @inject IdentityRedirectManager RedirectManager
@@ -148,11 +150,14 @@
                 </div>
 
                 <div class="form-floating mb-3">
-                    <InputText @bind-Value="Input.Cargo"
-                               id="Input.Cargo"
-                               class="form-control"
-                               placeholder="Cargo" />
-                    <label for="Input.Cargo" class="form-label">Cargo</label>
+                    <InputSelect @bind-Value="Input.Cargo"
+                                 id="Input.Cargo"
+                                 class="form-select">
+                        <option value="">Elija una opci&oacute;n</option>
+                        <option value="Administrador">Administrador</option>
+                        <option value="Analista">Analista</option>
+                    </InputSelect>
+                    <label for="Input.Cargo" class="form-label">Cargo / Rol</label>
                     <ValidationMessage For="() => Input.Cargo" class="text-danger small" />
                 </div>
 
@@ -208,9 +213,12 @@
         phoneNumber = await UserManager.GetPhoneNumberAsync(user);
         avatarUrl = user.AvatarUrl;
 
+        var rolesActuales = await UserManager.GetRolesAsync(user);
+        var rolActual = rolesActuales.FirstOrDefault() ?? user.Cargo;
+
         Input.PhoneNumber ??= phoneNumber;
         Input.NombreCompleto ??= user.NombreCompleto;
-        Input.Cargo ??= user.Cargo;
+        Input.Cargo ??= rolActual;
     }
 
     private async Task OnValidSubmitAsync()
@@ -235,7 +243,11 @@
         }
 
         var nuevoNombre = Input.NombreCompleto?.Trim() ?? string.Empty;
-        var nuevoCargo = string.IsNullOrWhiteSpace(Input.Cargo) ? null : Input.Cargo.Trim();
+        var nuevoCargo = Input.Cargo?.Trim() ?? string.Empty;
+
+        var rolesActuales = await UserManager.GetRolesAsync(user);
+        var rolCambiado = !string.IsNullOrWhiteSpace(nuevoCargo) &&
+            (!rolesActuales.Contains(nuevoCargo) || rolesActuales.Count != 1);
 
         if (user.NombreCompleto != nuevoNombre || user.Cargo != nuevoCargo)
         {
@@ -265,6 +277,36 @@
             if (!updateResult.Succeeded)
             {
                 RedirectManager.RedirectToCurrentPageWithStatus("Error: No se pudieron guardar los cambios del perfil.", HttpContext);
+                return;
+            }
+        }
+
+        if (rolCambiado)
+        {
+            if (!await RoleManager.RoleExistsAsync(nuevoCargo))
+            {
+                var createRoleResult = await RoleManager.CreateAsync(new IdentityRole(nuevoCargo));
+                if (!createRoleResult.Succeeded)
+                {
+                    RedirectManager.RedirectToCurrentPageWithStatus("Error: No se pudo crear el rol seleccionado.", HttpContext);
+                    return;
+                }
+            }
+
+            if (rolesActuales.Any())
+            {
+                var removeResult = await UserManager.RemoveFromRolesAsync(user, rolesActuales);
+                if (!removeResult.Succeeded)
+                {
+                    RedirectManager.RedirectToCurrentPageWithStatus("Error: No se pudieron remover los roles anteriores.", HttpContext);
+                    return;
+                }
+            }
+
+            var addResult = await UserManager.AddToRoleAsync(user, nuevoCargo);
+            if (!addResult.Succeeded)
+            {
+                RedirectManager.RedirectToCurrentPageWithStatus("Error: No se pudo asignar el nuevo rol.", HttpContext);
                 return;
             }
         }
@@ -336,8 +378,9 @@
         [Display(Name = "Nombre completo")]
         public string? NombreCompleto { get; set; }
 
+        [Required(ErrorMessage = "El cargo / rol es obligatorio.")]
         [StringLength(80, ErrorMessage = "El {0} no puede superar los {1} caracteres.")]
-        [Display(Name = "Cargo")]
+        [Display(Name = "Cargo / Rol")]
         public string? Cargo { get; set; }
 
         [Phone(ErrorMessage = "Ingresa un número de teléfono válido.")]

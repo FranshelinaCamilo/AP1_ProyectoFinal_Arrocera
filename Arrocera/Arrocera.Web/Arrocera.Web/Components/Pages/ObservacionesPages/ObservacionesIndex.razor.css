@@ -1,0 +1,67 @@
+﻿.observaciones-card {
+    border: 1.5px solid #94a3b8;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.observaciones-card-header {
+    background-color: #f4f6fb;
+    border-bottom: 1px solid #cbd5e1;
+    color: #06093D;
+}
+
+.observaciones-grid-scroll {
+    max-height: 460px;
+    overflow-y: auto;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+}
+
+.badge-activo {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.badge-inactivo {
+    background-color: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+    padding: 0.28rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.btn-navy {
+    background-color: #0A0C2E;
+    border-color: #0A0C2E;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+    .btn-navy:hover,
+    .btn-navy:focus {
+        background-color: #06093D;
+        border-color: #06093D;
+        color: #ffffff;
+    }
+
+.btn-outline-navy {
+    border-color: #0A0C2E;
+    color: #0A0C2E;
+    font-weight: 600;
+}
+
+    .btn-outline-navy:hover,
+    .btn-outline-navy:focus {
+        background-color: #0A0C2E;
+        border-color: #0A0C2E;
+        color: #ffffff;
+    }

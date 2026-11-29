@@ -43,6 +43,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("Cargo")
+                    .IsRequired()
                     .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("ConcurrencyStamp")
@@ -133,6 +134,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("nvarchar(450)");
 
                 b.Property<string>("Telefono")
+                    .IsRequired()
                     .HasColumnType("nvarchar(max)");
 
                 b.Property<DateTime>("UpdatedAt")
@@ -144,6 +146,38 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .IsUnique();
 
                 b.ToTable("Clientes");
+            });
+
+        modelBuilder.Entity("Arrocera.Web.Models.Observaciones", b =>
+            {
+                var observacionId = b.Property<int>("ObservacionId")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(observacionId);
+
+                b.Property<bool>("Activo")
+                    .HasColumnType("bit");
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<string>("Nombre")
+                    .IsRequired()
+                    .HasMaxLength(120)
+                    .HasColumnType("nvarchar(120)");
+
+                b.Property<string>("UnidadMedida")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("nvarchar(40)");
+
+                b.Property<DateTime>("UpdatedAt")
+                    .HasColumnType("datetime2");
+
+                b.HasKey("ObservacionId");
+
+                b.ToTable("Observaciones");
             });
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>

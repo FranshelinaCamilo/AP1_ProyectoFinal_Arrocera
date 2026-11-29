@@ -1,0 +1,149 @@
+﻿@page "/Observaciones"
+@rendermode InteractiveServer
+
+@attribute [Authorize(Roles = "Administrador")]
+@inject ObservacionesService observacionesService
+
+<PageTitle>Registro de Observaciones - Arrocera Duarte SRL</PageTitle>
+
+<div class="container mt-4 mb-5">
+    <div class="card shadow-lg observaciones-card">
+        <div class="card-header observaciones-card-header d-flex justify-content-between align-items-center py-3 px-4">
+            <h5 class="card-title mb-0 fw-bold">Registro de Observaciones</h5>
+            <a href="/Observaciones/Crear" class="btn btn-navy">
+                <span class="bi bi-plus-square me-1"></span> Crear
+            </a>
+        </div>
+
+        <div class="card-body px-4 py-3">
+            <div class="row">
+                <div class="col-md-3 col-sm-6">
+                    <label class="col-form-label"><strong>Filtrar por</strong></label>
+                </div>
+
+                <div class="col-md-4 col-sm-6">
+                    <label class="col-form-label"><strong>B&uacute;squeda</strong></label>
+                </div>
+            </div>
+
+            <div class="row align-items-center g-2">
+                <div class="col-md-3 col-sm-6">
+                    <InputSelect class="form-select" @bind-Value="Filtro">
+                        <option value="" selected disabled>Elija una opci&oacute;n</option>
+                        <option value="Todos">Todos</option>
+                        <option value="Id">Id</option>
+                        <option value="Nombre">Nombre</option>
+                        <option value="UnidadMedida">Unidad de medida</option>
+                    </InputSelect>
+                </div>
+
+                <div class="col-md-4 col-sm-6">
+                    <div class="input-group">
+                        <input class="form-control" @bind="ValorFiltro" @bind:event="oninput" placeholder="Buscar" />
+                        <button type="button" class="btn btn-outline-navy bi bi-search" @onclick="Buscar" title="Buscar"></button>
+                    </div>
+                </div>
+            </div>
+
+            @if (ListaObservaciones.Count == 0)
+            {
+                <div class="text-center py-5 my-3 border rounded-3 bg-light text-muted">
+                    <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                    @if (string.IsNullOrWhiteSpace(ValorFiltro))
+                    {
+                        <p class="mb-0 fw-semibold">No hay observaciones registradas.</p>
+                    }
+                    else
+                    {
+                        <p class="mb-0 fw-semibold">No se encontraron observaciones que coincidan con la b&uacute;squeda.</p>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="grid mt-3 table-responsive observaciones-grid-scroll">
+                    <QuickGrid Items="@itemsQueryable" Class="table table-hover align-middle mb-0">
+                        <PropertyColumn Property="@(o => o.ObservacionId)" Title="Id" Sortable="true" />
+                        <PropertyColumn Property="@(o => o.Nombre)" Title="Nombre" Sortable="true" Align="Align.Left" />
+                        <PropertyColumn Property="@(o => o.UnidadMedida)" Title="Unidad de medida" Sortable="true" Align="Align.Left" />
+                        <TemplateColumn Title="Estado" Sortable="true" SortBy="@(GridSort<Observaciones>.ByDescending(o => o.Activo))">
+                            @if (context.Activo)
+                            {
+                                <span class="badge-activo">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="badge-inactivo">Inactivo</span>
+                            }
+                        </TemplateColumn>
+                        <TemplateColumn Title="Opciones">
+                            <a href="/Observaciones/Modificar/@context.ObservacionId" class="btn btn-sm btn-outline-navy bi bi-pencil-square" title="Modificar"></a>
+                        </TemplateColumn>
+                    </QuickGrid>
+                </div>
+            }
+        </div>
+
+        <div class="card-footer d-flex justify-content-between align-items-center px-4 py-3 bg-light">
+            <label class="mb-0"><strong>Cantidad: </strong> @ListaObservaciones.Count</label>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<Observaciones> ListaObservaciones { get; set; } = new();
+    private IQueryable<Observaciones> itemsQueryable = Enumerable.Empty<Observaciones>().AsQueryable();
+
+    private string Filtro { get; set; } = string.Empty;
+    private string ValorFiltro { get; set; } = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarObservacionesAsync(o => true);
+    }
+
+    private async Task Buscar()
+    {
+        if (string.IsNullOrWhiteSpace(ValorFiltro) || (Filtro == "Todos" && string.IsNullOrWhiteSpace(ValorFiltro)))
+        {
+            await CargarObservacionesAsync(o => true);
+            return;
+        }
+
+        var termino = ValorFiltro.Trim();
+        var terminoLower = termino.ToLower();
+
+        if (Filtro == "Todos")
+        {
+            await CargarObservacionesAsync(o =>
+                o.ObservacionId.ToString().Contains(termino) ||
+                o.Nombre.ToLower().Contains(terminoLower) ||
+                o.UnidadMedida.ToLower().Contains(terminoLower));
+        }
+        else if (Filtro == "Id")
+        {
+            await CargarObservacionesAsync(o => o.ObservacionId.ToString().Contains(termino));
+        }
+        else if (Filtro == "UnidadMedida")
+        {
+            await CargarObservacionesAsync(o => o.UnidadMedida.ToLower().Contains(terminoLower));
+        }
+        else
+        {
+            await CargarObservacionesAsync(o => o.Nombre.ToLower().Contains(terminoLower));
+        }
+    }
+
+    private async Task CargarObservacionesAsync(System.Linq.Expressions.Expression<Func<Observaciones, bool>> predicado)
+    {
+        var result = await observacionesService.GetList(predicado);
+        result.OnSuccess(lista =>
+        {
+            if (lista is not null)
+            {
+                ListaObservaciones = lista;
+                itemsQueryable = ListaObservaciones.AsQueryable();
+            }
+        });
+    }
+}
