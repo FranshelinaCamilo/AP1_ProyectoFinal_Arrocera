@@ -13,7 +13,7 @@ namespace Arrocera.Web.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
     [Migration("20261122231731_inicial")]
-    partial class inicial
+    partial class Inicial
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
