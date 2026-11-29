@@ -11,7 +11,7 @@
     <div class="card shadow-lg arrocera-card">
         <div class="card-header arrocera-card-header d-flex justify-content-between align-items-center py-3 px-4">
             <h5 class="card-title mb-0 fw-bold">Registro de Tickets de Pesaje</h5>
-            <a href="/TicketPesaje/Crear" class="btn btn-navy">
+            <a href="/TicketsPesaje/Crear" class="btn btn-navy">
                 <span class="bi bi-plus-square me-1"></span> Crear
             </a>
         </div>
@@ -20,13 +20,13 @@
             <div class="row mb-3">
                 <div class="col-md-3 col-sm-6">
                     <label class="col-form-label"><strong>Filtrar por</strong></label>
-                    <InputSelect class="form-select" @bind-Value="Filtro">
+                    <select class="form-select" @bind="Filtro">
                         <option value="" selected disabled>Elija una opción</option>
                         <option value="Todos">Todos los tickets</option>
                         <option value="NumeroTicket">No. Ticket</option>
                         <option value="Placa">Placa</option>
                         <option value="Estado">Estado</option>
-                    </InputSelect>
+                    </select>
                 </div>
                 <div class="col-md-4 col-sm-6">
                     <label class="col-form-label"><strong>Búsqueda</strong></label>
@@ -41,6 +41,24 @@
                 </div>
             </div>
 
+<<<<<<< HEAD
+            <div class="grid mt-3 table-responsive">
+                <QuickGrid Items="@itemsQueryable" Class="table table-hover align-middle mb-0">
+                    <PropertyColumn Property="@(t => t.NumeroTicket)" Title="No. Ticket" Sortable="true" />
+                    <PropertyColumn Property="@(t => t.Cliente != null ? t.Cliente.Nombre : "—")" Title="Cliente" Sortable="true" />
+                    <PropertyColumn Property="@(t => t.Variedad != null ? t.Variedad.Nombre : "—")" Title="Variedad" Sortable="true" />
+                    <PropertyColumn Property="@(t => t.Placa)" Title="Placa" Sortable="true" />
+                    <PropertyColumn Property="@(t => t.CantidadSacos)" Title="Sacos" Sortable="true" />
+                    <PropertyColumn Property="@(t => t.FechaHora.ToLocalTime().ToString("dd/MM/yyyy HH:mm"))" Title="Fecha y Hora" Sortable="true" />
+                    <TemplateColumn Title="Estado" Sortable="true">
+                        <span class="badge-estado @GetBadgeClass(context.Estado)">@context.Estado</span>
+                    </TemplateColumn>
+                    <TemplateColumn Title="Opciones">
+                        <a href="/TicketsPesaje/Modificar/@context.TicketPesajeId" class="btn btn-sm btn-outline-navy bi bi-pencil-square" title="Modificar"></a>
+                    </TemplateColumn>
+                </QuickGrid>
+            </div>
+=======
             @if (ListaTickets.Count == 0)
             {
                 <div class="text-center py-5 my-3 border rounded-3 bg-light text-muted">
@@ -74,6 +92,7 @@
                     </QuickGrid>
                 </div>
             }
+>>>>>>> origin/main
         </div>
 
         <div class="card-footer d-flex justify-content-between align-items-center px-4 py-3 bg-light">

@@ -11,7 +11,7 @@
     <div class="card shadow-lg arrocera-card">
         <div class="card-header arrocera-card-header d-flex justify-content-between align-items-center py-3 px-4">
             <h5 class="card-title mb-0 fw-bold">Variedades de Arroz</h5>
-            <a href="/Variedad/Crear" class="btn btn-navy">
+            <a href="/Variedades/Crear" class="btn btn-navy">
                 <span class="bi bi-plus-square me-1"></span> Crear
             </a>
         </div>
@@ -20,13 +20,13 @@
             <div class="row mb-3">
                 <div class="col-md-3 col-sm-6">
                     <label class="col-form-label"><strong>Filtrar por</strong></label>
-                    <InputSelect class="form-select" @bind-Value="Filtro">
+                    <select class="form-select" @bind="Filtro">
                         <option value="" selected disabled>Elija una opción</option>
                         <option value="Todos">Todas las variedades</option>
                         <option value="Id">Id</option>
                         <option value="Nombre">Nombre</option>
                         <option value="Codigo">Código</option>
-                    </InputSelect>
+                    </select>
                 </div>
                 <div class="col-md-4 col-sm-6">
                     <label class="col-form-label"><strong>Búsqueda</strong></label>
@@ -41,6 +41,28 @@
                 </div>
             </div>
 
+<<<<<<< HEAD
+            <div class="grid mt-3 table-responsive">
+                <QuickGrid Items="@itemsQueryable" Class="table table-hover align-middle mb-0">
+                    <PropertyColumn Property="@(v => v.VariedadId)" Title="Id" Sortable="true" />
+                    <PropertyColumn Property="@(v => v.Nombre)" Title="Nombre" Sortable="true" />
+                    <PropertyColumn Property="@(v => string.IsNullOrWhiteSpace(v.Codigo) ? "—" : v.Codigo)" Title="Código" Sortable="true" />
+                    <TemplateColumn Title="Estado" Sortable="true" SortBy="@(GridSort<Variedades>.ByDescending(v => v.Activo))">
+                        @if (context.Activo)
+                        {
+                            <span class="badge-activo">Activo</span>
+                        }
+                        else
+                        {
+                            <span class="badge-inactivo">Inactivo</span>
+                        }
+                    </TemplateColumn>
+                    <TemplateColumn Title="Opciones">
+                        <a href="/Variedades/Modificar/@context.VariedadId" class="btn btn-sm btn-outline-navy bi bi-pencil-square" title="Modificar"></a>
+                    </TemplateColumn>
+                </QuickGrid>
+            </div>
+=======
             @if (ListaVariedades.Count == 0)
             {
                 <div class="text-center py-5 my-3 border rounded-3 bg-light text-muted">
@@ -78,6 +100,7 @@
                     </QuickGrid>
                 </div>
             }
+>>>>>>> origin/main
         </div>
 
         <div class="card-footer d-flex justify-content-between align-items-center px-4 py-3 bg-light">
