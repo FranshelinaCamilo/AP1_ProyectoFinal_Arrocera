@@ -1,0 +1,142 @@
+﻿@page "/TicketsPesaje/Crear"
+@layout MainLayout
+@rendermode InteractiveServer
+
+@attribute [Authorize(Roles = "Administrador, Operador")]
+@inject TicketsPesajeService ticketsService
+@inject ClientesService clientesService
+@inject VariedadesService variedadesService
+@inject ToastService toastService
+@inject NavigationManager navigationManager
+
+<PageTitle>Crear Ticket de Pesaje - Arrocera Duarte SRL</PageTitle>
+
+<EditForm Model="Ticket" OnValidSubmit="Guardar">
+    <DataAnnotationsValidator />
+
+    <div class="container mt-4 mb-5">
+        <div class="card shadow-lg ticket-card">
+            <div class="card-header ticket-card-header text-center py-3">
+                <h5 class="card-title mb-0 fw-bold">Crear Ticket de Pesaje</h5>
+            </div>
+
+            <div class="card-body px-4 py-4">
+                <div class="mb-3">
+                    <label class="form-label"><strong>N&uacute;mero de Ticket</strong></label>
+                    <InputText class="form-control" @bind-Value="Ticket.NumeroTicket" placeholder="Ej. TCK-0001" />
+                    <ValidationMessage For="() => Ticket.NumeroTicket" class="text-danger small" />
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"><strong>Cliente</strong></label>
+                        <InputSelect class="form-select" @bind-Value="Ticket.ClienteId">
+                            <option value="0" selected disabled>Seleccione un cliente</option>
+                            @foreach (var cliente in ListaClientes)
+                            {
+                                <option value="@cliente.ClienteId">@cliente.Nombre</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="() => Ticket.ClienteId" class="text-danger small" />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"><strong>Variedad de Arroz</strong></label>
+                        <InputSelect class="form-select" @bind-Value="Ticket.VariedadId">
+                            <option value="0" selected disabled>Seleccione una variedad</option>
+                            @foreach (var variedad in ListaVariedades)
+                            {
+                                <option value="@variedad.VariedadId">@variedad.Nombre</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="() => Ticket.VariedadId" class="text-danger small" />
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"><strong>Placa del Veh&iacute;culo</strong></label>
+                        <InputText class="form-control" @bind-Value="Ticket.Placa" placeholder="Ej. L123456" />
+                        <ValidationMessage For="() => Ticket.Placa" class="text-danger small" />
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"><strong>Cantidad de Sacos</strong></label>
+                        <InputNumber class="form-control" @bind-Value="Ticket.CantidadSacos" />
+                        <ValidationMessage For="() => Ticket.CantidadSacos" class="text-danger small" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label"><strong>Estado</strong></label>
+                    <InputSelect class="form-select" @bind-Value="Ticket.Estado">
+                        <option value="Pendiente">Pendiente</option>
+                        <option value="En análisis">En análisis</option>
+                        <option value="Analizado">Analizado</option>
+                        <option value="Anulado">Anulado</option>
+                    </InputSelect>
+                    <ValidationMessage For="() => Ticket.Estado" class="text-danger small" />
+                </div>
+            </div>
+
+            <div class="card-footer text-center py-3 bg-light">
+                <a href="/TicketsPesaje" class="btn btn-secondary me-2">
+                    <span class="bi bi-arrow-left me-1"></span> Volver
+                </a>
+                <button type="submit" class="btn btn-navy" disabled="@isSaving">
+                    <span class="bi bi-floppy me-1"></span> @(isSaving ? "Guardando..." : "Guardar")
+                </button>
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    private TicketsPesaje Ticket = new TicketsPesaje() { FechaHora = DateTime.UtcNow, Estado = "Pendiente" };
+    private List<Clientes> ListaClientes = new();
+    private List<Variedades> ListaVariedades = new();
+    private bool isSaving;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var clientesResult = await clientesService.GetList(c => true);
+        clientesResult.OnSuccess(c => ListaClientes = c);
+        clientesResult.OnFailure(error => toastService.ShowError(error.Description));
+
+        var variedadesResult = await variedadesService.GetList(v => true);
+        variedadesResult.OnSuccess(v => ListaVariedades = v);
+        variedadesResult.OnFailure(error => toastService.ShowError(error.Description));
+    }
+
+    private async Task Guardar()
+    {
+        if (isSaving)
+            return;
+
+        isSaving = true;
+
+        try
+        {
+            Ticket.NumeroTicket = Ticket.NumeroTicket.Trim();
+            Ticket.Placa = Ticket.Placa.Trim().ToUpper();
+            Ticket.FechaHora = DateTime.UtcNow;
+
+            var crearResult = await ticketsService.Guardar(Ticket);
+
+            crearResult.OnSuccess(() =>
+            {
+                toastService.ShowSuccess("Ticket de pesaje guardado correctamente.");
+                navigationManager.NavigateTo("/TicketsPesaje");
+            });
+
+            crearResult.OnFailure(() =>
+            {
+                toastService.ShowError("No se pudo guardar el Ticket de pesaje.");
+            });
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+}

@@ -1,0 +1,25 @@
+.categoria-card {
+    border: 1.5px solid #94a3b8;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.categoria-card-header {
+    background-color: #f4f6fb;
+    border-bottom: 1px solid #cbd5e1;
+    color: #06093D;
+}
+
+.btn-navy {
+    background-color: #0A0C2E;
+    border-color: #0A0C2E;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+    .btn-navy:hover,
+    .btn-navy:focus {
+        background-color: #06093D;
+        border-color: #06093D;
+        color: #ffffff;
+    }

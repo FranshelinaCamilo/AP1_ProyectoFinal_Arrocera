@@ -1,0 +1,87 @@
+﻿@page "/Variedades/Crear"
+@layout MainLayout
+@rendermode InteractiveServer
+
+@attribute [Authorize(Roles = "Administrador")]
+@inject VariedadesService variedadesService
+@inject ToastService toastService
+@inject NavigationManager navigationManager
+
+<PageTitle>Crear Variedad - Arrocera Duarte SRL</PageTitle>
+
+<EditForm Model="Variedad" OnValidSubmit="Guardar">
+    <DataAnnotationsValidator />
+
+    <div class="container mt-4 mb-5">
+        <div class="card shadow-lg variedad-card">
+            <div class="card-header variedad-card-header text-center py-3">
+                <h5 class="card-title mb-0 fw-bold">Crear Variedad de Arroz</h5>
+            </div>
+
+            <div class="card-body px-4 py-4">
+                <div class="mb-3">
+                    <label class="form-label"><strong>Nombre</strong></label>
+                    <InputText class="form-control" @bind-Value="Variedad.Nombre" placeholder="Ej. Jaragua, ProSESA, J-104" />
+                    <ValidationMessage For="() => Variedad.Nombre" class="text-danger small" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label"><strong>C&oacute;digo</strong></label>
+                    <InputText class="form-control" @bind-Value="Variedad.Codigo" placeholder="Ej. VAR-001" />
+                    <ValidationMessage For="() => Variedad.Codigo" class="text-danger small" />
+                </div>
+
+                <div class="form-check mt-3">
+                    <InputCheckbox class="form-check-input" id="variedadActiva" @bind-Value="Variedad.Activo" />
+                    <label class="form-check-label fw-semibold" for="variedadActiva">Activo</label>
+                </div>
+            </div>
+
+            <div class="card-footer text-center py-3 bg-light">
+                <a href="/Variedades" class="btn btn-secondary me-2">
+                    <span class="bi bi-arrow-left me-1"></span> Volver
+                </a>
+                <button type="submit" class="btn btn-navy" disabled="@isSaving">
+                    <span class="bi bi-floppy me-1"></span> @(isSaving ? "Guardando..." : "Guardar")
+                </button>
+            </div>
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    private Variedades Variedad = new Variedades();
+    private bool isSaving;
+
+    private async Task Guardar()
+    {
+        if (isSaving)
+            return;
+
+        isSaving = true;
+
+        try
+        {
+            Variedad.Nombre = Variedad.Nombre.Trim();
+            if (!string.IsNullOrWhiteSpace(Variedad.Codigo))
+                Variedad.Codigo = Variedad.Codigo.Trim();
+
+            var crearResult = await variedadesService.Guardar(Variedad);
+
+            crearResult.OnSuccess(() =>
+            {
+                toastService.ShowSuccess("Variedad guardada correctamente.");
+                navigationManager.NavigateTo("/Variedades");
+            });
+
+            crearResult.OnFailure(() =>
+            {
+                toastService.ShowError("No se pudo guardar la Variedad.");
+            });
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+}
