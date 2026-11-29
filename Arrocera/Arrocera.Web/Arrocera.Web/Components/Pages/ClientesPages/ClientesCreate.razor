@@ -2,6 +2,7 @@
 @layout MainLayout
 @rendermode InteractiveServer
 
+@attribute [Authorize(Roles = "Administrador")]
 @inject ClientesService clientesService
 @inject ToastService toastService
 @inject NavigationManager navigationManager
@@ -69,7 +70,7 @@
         {
             Cliente.Nombre = Cliente.Nombre.Trim();
             Cliente.Rnc = Cliente.Rnc.Trim();
-            Cliente.Telefono = string.IsNullOrWhiteSpace(Cliente.Telefono) ? null : Cliente.Telefono.Trim();
+            Cliente.Telefono = Cliente.Telefono.Trim();
             Cliente.CreatedAt = DateTime.UtcNow;
             Cliente.UpdatedAt = DateTime.UtcNow;
 

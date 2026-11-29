@@ -3,7 +3,7 @@
 @rendermode InteractiveServer
 @implements IDisposable
 
-@attribute [Authorize]
+@attribute [Authorize(Roles = "Administrador")]
 
 @inject UsuariosService usuariosService
 @inject AuthenticationStateProvider AuthenticationStateProvider

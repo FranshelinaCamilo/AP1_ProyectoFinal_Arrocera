@@ -15,8 +15,9 @@ public class Clientes
     [Required(ErrorMessage = "Este campo es obligatorio")]
     public string Rnc { get; set; } = null!;
 
+    [Required(ErrorMessage = "Este campo es obligatorio")]
     [Phone(ErrorMessage = "Ingrese un número de teléfono válido")]
-    public string? Telefono { get; set; }
+    public string Telefono { get; set; } = null!;
 
     public bool Activo { get; set; } = true;
 

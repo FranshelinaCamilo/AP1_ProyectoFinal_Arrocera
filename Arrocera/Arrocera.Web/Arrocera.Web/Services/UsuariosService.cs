@@ -17,9 +17,6 @@ public class UsuariosService(
 
         if (!await Existe(usuario.Id))
         {
-            if (await ExisteEmail(usuario.Email))
-                return Result.Failure(new Error("Correo Duplicado", "Ya existe un usuario registrado con ese correo"));
-
             if (string.IsNullOrWhiteSpace(password))
                 return Result.Failure(new Error("Contraseña Requerida", "Debe indicar una contraseña para crear el usuario"));
 
