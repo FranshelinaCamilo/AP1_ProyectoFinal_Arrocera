@@ -17,12 +17,12 @@ public class CategoriasArroz
     [Required(ErrorMessage = "Este campo es obligatorio")]
 
     [Range(0, 100, ErrorMessage = "La partidura mínima debe estar entre 0 y 100")]
-    public decimal PartiduraMinima { get; set; }
+    public double PartiduraMinima { get; set; }
 
     [Required(ErrorMessage = "Este campo es obligatorio")]
 
     [Range(0, 100, ErrorMessage = "La partidura máxima debe estar entre 0 y 100")]
-    public decimal PartiduraMaxima { get; set; }
+    public double PartiduraMaxima { get; set; }
 
     public bool Activo { get; set; } = true;
 }
