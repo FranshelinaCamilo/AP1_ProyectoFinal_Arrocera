@@ -1,8 +1,7 @@
-﻿using Arrocera.Web.Models;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
-namespace ArroceraDuarte.Models;
+namespace Arrocera.Web.Models;
 
 public class PruebaLaboratorioDetalle
 {
