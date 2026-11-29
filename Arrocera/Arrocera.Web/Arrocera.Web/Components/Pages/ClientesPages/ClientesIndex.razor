@@ -1,80 +1,16 @@
 ﻿@page "/Clientes"
 @rendermode InteractiveServer
 
-@using Microsoft.AspNetCore.Authorization
-@using Microsoft.AspNetCore.Components.QuickGrid
-@using Arrocera.Web.Models
-@using Arrocera.Web.Services
-
 @attribute [Authorize]
 @inject ClientesService clientesService
 
 <PageTitle>Registro de Clientes - Arrocera Duarte SRL</PageTitle>
 
-<style>
-    .clientes-card {
-        border: 1.5px solid #94a3b8;
-        border-radius: 14px;
-        overflow: hidden;
-    }
-
-    .clientes-card-header {
-        background-color: #f4f6fb;
-        border-bottom: 1px solid #cbd5e1;
-        color: #06093D;
-    }
-
-    .btn-navy {
-        background-color: #0A0C2E;
-        border-color: #0A0C2E;
-        color: #ffffff;
-    }
-
-        .btn-navy:hover,
-        .btn-navy:focus {
-            background-color: #06093D;
-            border-color: #06093D;
-            color: #ffffff;
-        }
-
-    .btn-outline-navy {
-        border-color: #0A0C2E;
-        color: #0A0C2E;
-    }
-
-        .btn-outline-navy:hover,
-        .btn-outline-navy:focus {
-            background-color: #0A0C2E;
-            border-color: #0A0C2E;
-            color: #ffffff;
-        }
-
-    .badge-activo {
-        background-color: #dcfce7;
-        color: #166534;
-        border: 1px solid #86efac;
-        font-weight: 600;
-        padding: 0.3rem 0.65rem;
-        border-radius: 999px;
-        font-size: 0.78rem;
-    }
-
-    .badge-inactivo {
-        background-color: #fee2e2;
-        color: #991b1b;
-        border: 1px solid #fca5a5;
-        font-weight: 600;
-        padding: 0.3rem 0.65rem;
-        border-radius: 999px;
-        font-size: 0.78rem;
-    }
-</style>
-
 <div class="container mt-4 mb-5">
     <div class="card shadow-lg clientes-card">
         <div class="card-header clientes-card-header d-flex justify-content-between align-items-center py-3 px-4">
             <h5 class="card-title mb-0 fw-bold">Registro de Clientes</h5>
-            <a href="/Cliente/Crear" class="btn btn-navy">
+            <a href="/Clientes/Crear" class="btn btn-navy">
                 <span class="bi bi-plus-square me-1"></span> Crear
             </a>
         </div>
@@ -110,31 +46,48 @@
                 </div>
             </div>
 
-            <div class="grid mt-3 table-responsive">
-                <QuickGrid Items="@itemsQueryable" Class="table table-hover align-middle mb-0">
-                    <PropertyColumn Property="@(c => c.ClienteId)" Title="Id" Sortable="true" />
-                    <PropertyColumn Property="@(c => c.Nombre)" Title="Nombre" Sortable="true" Align="Align.Left" />
-                    <PropertyColumn Property="@(c => c.Rnc)" Title="RNC" Sortable="true" Align="Align.Left" />
-                    <PropertyColumn Property="@(c => string.IsNullOrWhiteSpace(c.Telefono) ? "—" : c.Telefono)" Title="Tel&eacute;fono" Sortable="true" Align="Align.Left" />
-                    <TemplateColumn Title="Estado" Sortable="true" SortBy="@(GridSort<Clientes>.ByDescending(c => c.Activo))">
-                        @if (context.Activo)
-                        {
-                            <span class="badge-activo">Activo</span>
-                        }
-                        else
-                        {
-                            <span class="badge-inactivo">Inactivo</span>
-                        }
-                    </TemplateColumn>
-                    <TemplateColumn Title="Opciones">
-                        <a href="/Cliente/Modificar/@context.ClienteId" class="btn btn-sm btn-outline-navy bi bi-pencil-square" title="Modificar"></a>
-                    </TemplateColumn>
-                </QuickGrid>
-            </div>
+            @if (ListaClientes.Count == 0)
+            {
+                <div class="text-center py-5 my-3 border rounded-3 bg-light text-muted">
+                    <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                    @if (string.IsNullOrWhiteSpace(ValorFiltro))
+                    {
+                        <p class="mb-0 fw-semibold">No hay clientes registrados.</p>
+                    }
+                    else
+                    {
+                        <p class="mb-0 fw-semibold">No se encontraron clientes que coincidan con la b&uacute;squeda.</p>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="grid mt-3 table-responsive clientes-grid-scroll">
+                    <QuickGrid Items="@itemsQueryable" Class="table table-hover align-middle mb-0">
+                        <PropertyColumn Property="@(c => c.ClienteId)" Title="Id" Sortable="true" />
+                        <PropertyColumn Property="@(c => c.Nombre)" Title="Nombre" Sortable="true" Align="Align.Left" />
+                        <PropertyColumn Property="@(c => c.Rnc)" Title="RNC" Sortable="true" Align="Align.Left" />
+                        <PropertyColumn Property="@(c => string.IsNullOrWhiteSpace(c.Telefono) ? "—" : c.Telefono)" Title="Tel&eacute;fono" Sortable="true" Align="Align.Left" />
+                        <TemplateColumn Title="Estado" Sortable="true" SortBy="@(GridSort<Clientes>.ByDescending(c => c.Activo))">
+                            @if (context.Activo)
+                            {
+                                <span class="badge-activo">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="badge-inactivo">Inactivo</span>
+                            }
+                        </TemplateColumn>
+                        <TemplateColumn Title="Opciones">
+                            <a href="/Cliente/Modificar/@context.ClienteId" class="btn btn-sm btn-outline-navy bi bi-pencil-square" title="Modificar"></a>
+                        </TemplateColumn>
+                    </QuickGrid>
+                </div>
+            }
         </div>
 
         <div class="card-footer d-flex justify-content-between align-items-center px-4 py-3 bg-light">
-            <label class="mb-0"><strong>Cantidad: </strong> @(itemsQueryable?.Count() ?? 0)</label>
+            <label class="mb-0"><strong>Cantidad: </strong> @ListaClientes.Count</label>
         </div>
     </div>
 </div>
