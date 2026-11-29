@@ -31,7 +31,7 @@ public class PruebasLaboratorio
     public DateTime? FechaHoraPrueba { get; set; } = DateTime.Now;
 
     [Range(1, double.MaxValue, ErrorMessage = "El valor debe ser mayor que cero.")]
-    public double PesoMuestraInicial { get; set; }
+    public double PesoMuestraInicial { get; set; } = 200;
 
     [Range(1, double.MaxValue, ErrorMessage = "El valor debe ser mayor que cero.")]
     public double PesoMuestraFinal { get; set; }
@@ -49,9 +49,6 @@ public class PruebasLaboratorio
     public double PorcentajeSeco { get; set; }
 
     [Range(0, 100, ErrorMessage = "El valor debe estar entre 0 y 100.")]
-    public double Impurezas { get; set; }
-
-    [Range(0, 100, ErrorMessage = "El valor debe estar entre 0 y 100.")]
     public double Integral { get; set; }
 
     [Range(0, 100, ErrorMessage = "El valor debe estar entre 0 y 100.")]
@@ -67,9 +64,6 @@ public class PruebasLaboratorio
     [StringLength(50, ErrorMessage = "El valor no puede exceder los 50 caracteres.")]
     public string Color { get; set; } = string.Empty;
 
-    [StringLength(1000, ErrorMessage = "El comentario no puede exceder los 1000 caracteres.")]
-    public string? ComentarioGeneral { get; set; }
-
     [Required(ErrorMessage = "Este campo es obligatorio.")]
     public string Estado { get; set; } = "Pendiente";
 
@@ -78,5 +72,6 @@ public class PruebasLaboratorio
     public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
     [InverseProperty("PruebaLaboratorio")]
-    public virtual ICollection<PruebaLaboratorioDetalle> PruebaLaboratorioDetalle { get; set; } = new List<PruebaLaboratorioDetalle>();
+    public virtual ICollection<PruebasLaboratorioDetalle> PruebasLaboratorioDetalle { get; set; } = new List<PruebasLaboratorioDetalle>();
 }
+

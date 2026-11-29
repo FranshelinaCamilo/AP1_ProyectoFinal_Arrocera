@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace Arrocera.Web.Models;
 
-public class PruebaLaboratorioDetalle
+public class PruebasLaboratorioDetalle
 {
     [Key]
     public int Id { get; set; }
@@ -12,7 +12,7 @@ public class PruebaLaboratorioDetalle
     public int PruebaLaboratorioId { get; set; }
 
     [ForeignKey("PruebaLaboratorioId")]
-    [InverseProperty("PruebaLaboratorioDetalle")]
+    [InverseProperty("PruebasLaboratorioDetalle")]
     public virtual PruebasLaboratorio? PruebaLaboratorio { get; set; }
 
     [Range(1, int.MaxValue, ErrorMessage = "Debe seleccionar una observación válida.")]
