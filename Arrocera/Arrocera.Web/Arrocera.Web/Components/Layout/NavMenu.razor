@@ -38,12 +38,16 @@
             </NavLink>
         </div>
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="Account/Users">
-                <i class="bi bi-people-fill nav-icon" aria-hidden="true"></i>
-                <span>Usuarios</span>
-            </NavLink>
-        </div>
+        <AuthorizeView Roles="Administrador">
+            <Authorized>
+                <div class="nav-item px-3">
+                    <NavLink class="nav-link" href="Account/Users">
+                        <i class="bi bi-people-fill nav-icon" aria-hidden="true"></i>
+                        <span>Usuarios</span>
+                    </NavLink>
+                </div>
+            </Authorized>
+        </AuthorizeView>
 
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="Variedades">
@@ -77,12 +81,16 @@
             <Authorized Context="authState">
                 <div class="arrocera-nav-divider"></div>
 
-                <div class="nav-item px-3">
-                    <NavLink class="nav-link" href="Account/Register">
-                        <i class="bi bi-person-plus-fill nav-icon" aria-hidden="true"></i>
-                        <span>Register</span>
-                    </NavLink>
-                </div>
+                <AuthorizeView Roles="Administrador">
+                    <Authorized>
+                        <div class="nav-item px-3">
+                            <NavLink class="nav-link" href="Account/Register">
+                                <i class="bi bi-person-plus-fill nav-icon" aria-hidden="true"></i>
+                                <span>Register</span>
+                            </NavLink>
+                        </div>
+                    </Authorized>
+                </AuthorizeView>
 
                 <div class="nav-item px-3">
                     <a class="nav-link" href="Account/Manage">

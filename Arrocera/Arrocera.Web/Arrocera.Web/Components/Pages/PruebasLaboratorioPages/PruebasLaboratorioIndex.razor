@@ -1,7 +1,7 @@
 ﻿@page "/PruebasLaboratorio"
 @rendermode InteractiveServer
 
-@attribute [Authorize(Roles = "Administrador")]
+@attribute [Authorize(Roles = "Administrador, Analista")]
 @inject PruebasLaboratorioService pruebasService
 @inject ToastService toastService
 

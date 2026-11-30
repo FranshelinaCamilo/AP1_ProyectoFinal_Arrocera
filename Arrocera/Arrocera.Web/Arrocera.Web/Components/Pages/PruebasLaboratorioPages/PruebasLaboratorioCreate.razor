@@ -1,6 +1,6 @@
 ﻿@page "/PruebasLaboratorio/Crear"
 
-@attribute [Authorize(Roles = "Administrador")]
+@attribute [Authorize(Roles = "Administrador, Analista")]
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
@@ -21,7 +21,7 @@
                              Value="@ticketPesajeIdSeleccionado"
                              ValueChanged="@((int id) => OnTicketSeleccionado(id))"
                              ValueExpression="@(() => ticketPesajeIdSeleccionado)">
-                    <option value="0">-- Seleccione un ticket --</option>
+                    <option value="0">-- Seleccione un ticket pendiente --</option>
                     @foreach (var t in ticketsDisponibles)
                     {
                         <option value="@t.TicketPesajeId">
@@ -61,6 +61,12 @@
                     </div>
                 </div>
             }
+            else if (ticketsDisponibles.Count == 0)
+            {
+                <div class="empty-hint">
+                    No hay tickets de pesaje en estado <strong>Pendiente</strong> disponibles en este momento.
+                </div>
+            }
             else
             {
                 <div class="empty-hint">
@@ -97,6 +103,7 @@
             .AsNoTracking()
             .Include(t => t.Cliente)
             .Include(t => t.Variedad)
+            .Where(t => t.Estado != null && t.Estado.ToLower() == "pendiente")
             .OrderByDescending(t => t.FechaHora)
             .ToListAsync();
     }

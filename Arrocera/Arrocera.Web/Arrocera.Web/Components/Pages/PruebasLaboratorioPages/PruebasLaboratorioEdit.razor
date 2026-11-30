@@ -1,9 +1,8 @@
 ﻿@page "/PruebaLaboratorio/Modificar/{PruebaLaboratorioId:int}"
 
 @implements IDisposable
-@using System.Security.Claims
-@using Microsoft.AspNetCore.Components.Authorization
-@attribute [Authorize(Roles = "Administrador")]
+
+@attribute [Authorize(Roles = "Administrador, Analista")]
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
 @inject PruebasLaboratorioService PruebasService
 @inject AuthenticationStateProvider AuthStateProvider

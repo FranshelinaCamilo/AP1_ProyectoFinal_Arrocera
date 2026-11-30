@@ -2,7 +2,7 @@
 @layout MainLayout
 @rendermode InteractiveServer
 
-@attribute [Authorize(Roles = "Administrador")]
+@attribute [Authorize(Roles = "Administrador, Analista")]
 @inject CategoriasArrozService categoriasService
 @inject ToastService toastService
 @inject NavigationManager navigationManager
