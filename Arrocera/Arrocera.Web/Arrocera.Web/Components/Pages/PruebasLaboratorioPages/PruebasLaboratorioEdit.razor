@@ -1,0 +1,544 @@
+﻿@page "/PruebaLaboratorio/Modificar/{PruebaLaboratorioId:int}"
+
+@implements IDisposable
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
+@attribute [Authorize(Roles = "Administrador")]
+@inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject PruebasLaboratorioService PruebasService
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PageTitle>Modificar Prueba de Laboratorio</PageTitle>
+
+<div class="lab-page-wrapper">
+    @if (cargando)
+    {
+        <div class="card shadow-lg lab-card">
+            <div class="card-body text-center py-5">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-2 mb-0 text-muted">Cargando prueba de laboratorio...</p>
+            </div>
+        </div>
+    }
+    else if (prueba is null)
+    {
+        <div class="alert alert-warning" role="alert">
+            No se encontró la prueba de laboratorio solicitada.
+        </div>
+        <a href="/PruebasLaboratorio" class="btn btn-secondary">
+            <span class="bi bi-arrow-left"></span> Volver al listado
+        </a>
+    }
+    else
+    {
+        <EditForm Model="@prueba" OnValidSubmit="GuardarCambiosAsync">
+            <DataAnnotationsValidator />
+
+            <div class="card shadow-lg lab-card">
+                <div class="card-header lab-header">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            <span class="fase-pill">Edición</span>
+                            <h4 class="mb-0 mt-1">Modificar Prueba de Laboratorio #@prueba.PruebaLaboratorioId</h4>
+                            @if (ticket is not null)
+                            {
+                                <small class="text-muted">
+                                    Ticket <strong>#@ticket.NumeroTicket</strong> — Cliente: <strong>@(ticket.Cliente?.Nombre ?? "N/A")</strong> — Variedad: <strong>@(ticket.Variedad?.Nombre ?? "N/A")</strong> — Placa: <strong>@ticket.Placa</strong>
+                                </small>
+                            }
+                        </div>
+
+                        <a href="/PruebasLaboratorio" class="btn btn-outline-secondary">
+                            <span class="bi bi-arrow-left"></span> Volver al listado
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    @if (!string.IsNullOrWhiteSpace(mensajeError))
+                    {
+                        <div class="alert alert-danger" role="alert">@mensajeError</div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(avisoCategoria))
+                    {
+                        <div class="alert alert-warning" role="alert">@avisoCategoria</div>
+                    }
+
+                    @* Humedad *@
+                    <div class="lab-section">
+                        <h5 class="section-title">Humedad</h5>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>Humedad inicial (%)</strong></label>
+                                <InputNumber class="form-control" @bind-Value="prueba.HumedadInicial" step="0.01" />
+                                <ValidationMessage For="@(() => prueba.HumedadInicial)" />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>Humedad final (%)</strong></label>
+                                <InputNumber class="form-control" @bind-Value="prueba.HumedadFinal" step="0.01" />
+                                <ValidationMessage For="@(() => prueba.HumedadFinal)" />
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Arroz cáscara *@
+                    <div class="lab-section">
+                        <h5 class="section-title">Arroz cáscara</h5>
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-4">
+                                <label class="form-label"><strong>Muestra inicial (g)</strong></label>
+                                <input type="text" class="form-control readonly-box" value="200" readonly />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label"><strong>Peso seco (g)</strong></label>
+                                <InputNumber class="form-control"
+                                             Value="@prueba.PesoSeco"
+                                             ValueChanged="@((double val) => OnPesoSecoChanged(val))"
+                                             ValueExpression="@(() => prueba.PesoSeco)"
+                                             step="0.01" />
+                                <ValidationMessage For="@(() => prueba.PesoSeco)" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label"><strong>Porcentaje seco (%)</strong></label>
+                                <input type="text"
+                                       class="form-control readonly-box fw-bold"
+                                       value="@prueba.PorcentajeSeco.ToString("0.00")"
+                                       readonly />
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Arroz seco, color y categoría *@
+                    <div class="lab-section">
+                        <h5 class="section-title">Arroz seco</h5>
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label"><strong>Integral (%)</strong></label>
+                                <InputNumber class="form-control" @bind-Value="prueba.Integral" step="0.01" />
+                                <ValidationMessage For="@(() => prueba.Integral)" />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label"><strong>Natural (%)</strong></label>
+                                <InputNumber class="form-control" @bind-Value="prueba.Natural" step="0.01" />
+                                <ValidationMessage For="@(() => prueba.Natural)" />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label"><strong>Entero (%)</strong></label>
+                                <InputNumber class="form-control"
+                                             Value="@prueba.Entero"
+                                             ValueChanged="@((double val) => OnEnteroChanged(val))"
+                                             ValueExpression="@(() => prueba.Entero)"
+                                             step="0.01" />
+                                <ValidationMessage For="@(() => prueba.Entero)" />
+                            </div>
+
+                            <div class="col-md-3">
+                                <label class="form-label"><strong>Rotura (%)</strong></label>
+                                <InputNumber class="form-control"
+                                             Value="@prueba.Rotura"
+                                             ValueChanged="@((double val) => OnRoturaChanged(val))"
+                                             ValueExpression="@(() => prueba.Rotura)"
+                                             step="0.01" />
+                                <ValidationMessage For="@(() => prueba.Rotura)" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label"><strong>Peso muestra final</strong></label>
+                                <input type="text"
+                                       class="form-control readonly-box fw-bold"
+                                       value="@prueba.PesoMuestraFinal.ToString("0.00")"
+                                       readonly />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label"><strong>Color</strong></label>
+                                <InputSelect class="form-select" @bind-Value="prueba.Color">
+                                    <option value="">-- Seleccione color --</option>
+                                    <option value="Amarillo">Amarillo</option>
+                                    <option value="Marrón">Marrón</option>
+                                    <option value="Blanco">Blanco</option>
+                                </InputSelect>
+                                <ValidationMessage For="@(() => prueba.Color)" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="form-label"><strong>Categoría</strong></label>
+                                <div class="input-group">
+                                    <InputSelect class="form-select" @bind-Value="prueba.CategoriaArrozId">
+                                        <option value="0">-- Seleccione categoría --</option>
+                                        @foreach (var cat in categoriasDisponibles)
+                                        {
+                                            <option value="@cat.CategoriaArrozId">@cat.Nombre</option>
+                                        }
+                                    </InputSelect>
+                                    <button type="button"
+                                            class="btn btn-outline-primary"
+                                            @onclick="CalcularCategoriaPorRotura">
+                                        Calcular
+                                    </button>
+                                </div>
+                                <ValidationMessage For="@(() => prueba.CategoriaArrozId)" />
+                            </div>
+                        </div>
+                    </div>
+
+                    @* Detalle de observaciones *@
+                    <div class="border border-success rounded p-3 mt-3">
+                        <h5>Detalles de Observaciones (@(prueba.PruebasLaboratorioDetalle?.Count ?? 0))</h5>
+
+                        <ObservacionesPicker Observaciones="observacionesDisponibles"
+                                             @bind-ObservacionId="detalleSeleccionado.ObservacionId"
+                                             @bind-Cantidad="detalleSeleccionado.Cantidad"
+                                             OnObservacionSelected="HandleObservacionSelected" />
+
+                        <hr />
+
+                        <table class="table table-light table-striped align-middle mb-0">
+                            <thead>
+                                <tr class="text-center">
+                                    <th>Observación</th>
+                                    <th>Valor (%)</th>
+                                    <th>Total (Promedio)</th>
+                                    <th>Remover</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-center">
+                                @foreach (var detalle in prueba.PruebasLaboratorioDetalle ?? [])
+                                {
+                                    <tr>
+                                        <td>@(detalle.Observacion?.Nombre ?? ObtenerNombreObservacion(detalle.ObservacionId))</td>
+                                        <td>@detalle.Cantidad.ToString("0.00")</td>
+                                        <td>@detalle.Total.ToString("0.00")</td>
+                                        <td>
+                                            <button type="button"
+                                                    class="btn btn-outline-danger bi bi-trash"
+                                                    @onclick="() => RemoverDetalle(detalle)"></button>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+
+                    @* Promedio general de observaciones *@
+                    <div class="row mt-3">
+                        <div class="col-md-6 offset-md-6">
+                            <div class="mb-0">
+                                <label class="form-label"><strong>Promedio Observaciones (%)</strong></label>
+                                <label class="form-control text-end"><strong>@promedioObservaciones.ToString("0.00")</strong></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer text-center lab-footer">
+                    <a href="/PruebasLaboratorio" class="btn btn-secondary">
+                        <span class="bi bi-arrow-left"></span> Cancelar
+                    </a>
+                    <button type="submit" class="btn btn-primary bi bi-floppy" disabled="@guardando">
+                        @(guardando ? " Guardando cambios..." : " Guardar cambios")
+                    </button>
+                </div>
+            </div>
+        </EditForm>
+    }
+</div>
+
+@code {
+    [Parameter] public int PruebaLaboratorioId { get; set; }
+
+    private const double MuestraInicialFija = 200.0;
+
+    private PruebasLaboratorio? prueba;
+    private TicketsPesaje? ticket;
+    private PruebasLaboratorioDetalle detalleSeleccionado = new();
+    private List<CategoriasArroz> categoriasDisponibles = [];
+    private List<Observaciones> observacionesDisponibles = [];
+
+    private double promedioObservaciones;
+    private string? mensajeError;
+    private string? avisoCategoria;
+    private bool cargando = true;
+    private bool guardando;
+    private bool disposed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        AuthStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
+
+        try
+        {
+            if (PruebaLaboratorioId <= 0)
+            {
+                cargando = false;
+                return;
+            }
+
+            await using var context = await DbFactory.CreateDbContextAsync();
+
+            categoriasDisponibles = await context.CategoriasArroz
+                .AsNoTracking()
+                .Where(c => c.Activo)
+                .OrderBy(c => c.Nombre)
+                .ToListAsync();
+
+            observacionesDisponibles = await context.Observaciones
+                .AsNoTracking()
+                .Where(o => o.Activo)
+                .OrderBy(o => o.Nombre)
+                .ToListAsync();
+
+            prueba = await context.PruebasLaboratorio
+                .Include(p => p.TicketPesaje)
+                    .ThenInclude(t => t!.Cliente)
+                .Include(p => p.TicketPesaje)
+                    .ThenInclude(t => t!.Variedad)
+                .Include(p => p.PruebasLaboratorioDetalle)
+                    .ThenInclude(d => d.Observacion)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(p => p.PruebaLaboratorioId == PruebaLaboratorioId);
+
+            if (prueba is not null)
+            {
+                prueba.PruebasLaboratorioDetalle ??= [];
+                ticket = prueba.TicketPesaje;
+                RecalcularPromedioObservaciones();
+
+                if (string.IsNullOrWhiteSpace(prueba.AnalistaId))
+                {
+                    var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+                    prueba.AnalistaId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            mensajeError = $"Error al cargar la prueba: {ex.Message}";
+        }
+        finally
+        {
+            cargando = false;
+        }
+    }
+
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> task)
+    {
+        if (disposed || prueba is null)
+            return;
+
+        _ = InvokeAsync(async () =>
+        {
+            try
+            {
+                var authState = await task;
+                if (disposed || prueba is null)
+                    return;
+
+                var userId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (!string.IsNullOrWhiteSpace(userId) && string.IsNullOrWhiteSpace(prueba.AnalistaId))
+                {
+                    prueba.AnalistaId = userId;
+                }
+
+                StateHasChanged();
+            }
+            catch (ObjectDisposedException)
+            {
+                // Ignorar si el componente ya fue destruido
+            }
+        });
+    }
+
+    private void OnPesoSecoChanged(double pesoSeco)
+    {
+        if (prueba is null) return;
+        prueba.PesoSeco = Math.Max(0, pesoSeco);
+        prueba.PorcentajeSeco = Math.Round((prueba.PesoSeco / MuestraInicialFija) * 100.0, 2);
+    }
+
+    private void OnEnteroChanged(double entero)
+    {
+        if (prueba is null) return;
+        prueba.Entero = Math.Max(0, entero);
+        RecalcularPesoMuestraFinal();
+    }
+
+    private void OnRoturaChanged(double rotura)
+    {
+        if (prueba is null) return;
+        prueba.Rotura = Math.Max(0, rotura);
+        RecalcularPesoMuestraFinal();
+    }
+
+    private void RecalcularPesoMuestraFinal()
+    {
+        if (prueba is null) return;
+        prueba.PesoMuestraFinal = Math.Round(prueba.Entero + (prueba.Rotura / 3.0), 2);
+    }
+
+    private void CalcularCategoriaPorRotura()
+    {
+        if (prueba is null) return;
+        avisoCategoria = null;
+
+        var coincidencia = categoriasDisponibles.FirstOrDefault(c =>
+            prueba.Rotura >= c.PartiduraMinima && prueba.Rotura <= c.PartiduraMaxima);
+
+        if (coincidencia is null)
+        {
+            prueba.CategoriaArrozId = 0;
+            avisoCategoria = $"No hay categoría para esa rotura ({prueba.Rotura:0.##}%): inserte o configure una categoría que cubra ese rango.";
+            return;
+        }
+
+        prueba.CategoriaArrozId = coincidencia.CategoriaArrozId;
+    }
+
+    private Task HandleObservacionSelected((Observaciones Observacion, double Cantidad) selection)
+    {
+        if (prueba is null) return Task.CompletedTask;
+        prueba.PruebasLaboratorioDetalle ??= [];
+
+        var existente = prueba.PruebasLaboratorioDetalle
+            .FirstOrDefault(d => d.ObservacionId == selection.Observacion.ObservacionId);
+
+        if (existente is not null)
+        {
+            existente.Cantidad += selection.Cantidad;
+        }
+        else
+        {
+            prueba.PruebasLaboratorioDetalle.Add(new PruebasLaboratorioDetalle
+            {
+                ObservacionId = selection.Observacion.ObservacionId,
+                Cantidad = selection.Cantidad,
+                Observacion = selection.Observacion
+            });
+        }
+
+        RecalcularPromedioObservaciones();
+        detalleSeleccionado = new PruebasLaboratorioDetalle { Cantidad = 0 };
+        return Task.CompletedTask;
+    }
+
+    private void RemoverDetalle(PruebasLaboratorioDetalle detalle)
+    {
+        if (prueba is null) return;
+        prueba.PruebasLaboratorioDetalle?.Remove(detalle);
+        detalleSeleccionado = new PruebasLaboratorioDetalle
+        {
+            ObservacionId = detalle.ObservacionId,
+            Cantidad = detalle.Cantidad
+        };
+        RecalcularPromedioObservaciones();
+    }
+
+    private void RecalcularPromedioObservaciones()
+    {
+        var detalles = prueba?.PruebasLaboratorioDetalle ?? [];
+        if (detalles.Count == 0)
+        {
+            promedioObservaciones = 0;
+            return;
+        }
+
+        promedioObservaciones = Math.Round(detalles.Average(d => d.Cantidad), 2);
+
+        foreach (var fila in detalles)
+        {
+            fila.Total = promedioObservaciones;
+        }
+    }
+
+    private string ObtenerNombreObservacion(int observacionId)
+    {
+        return observacionesDisponibles.FirstOrDefault(o => o.ObservacionId == observacionId)?.Nombre
+               ?? $"Observación #{observacionId}";
+    }
+
+    private async Task GuardarCambiosAsync()
+    {
+        if (prueba is null || guardando)
+            return;
+
+        mensajeError = null;
+        guardando = true;
+
+        try
+        {
+            if (prueba.TicketPesajeId <= 0)
+            {
+                mensajeError = "El ticket de pesaje asociado no es válido.";
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(prueba.AnalistaId))
+            {
+                var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+                prueba.AnalistaId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
+            }
+
+            if (string.IsNullOrWhiteSpace(prueba.AnalistaId))
+            {
+                mensajeError = "No se pudo identificar al analista autenticado.";
+                return;
+            }
+
+            if (prueba.CategoriaArrozId <= 0)
+            {
+                mensajeError = "Debe seleccionar o calcular una categoría de arroz válida.";
+                return;
+            }
+
+            prueba.PruebasLaboratorioDetalle = (prueba.PruebasLaboratorioDetalle ?? [])
+                .Where(d => d is not null && d.ObservacionId > 0)
+                .ToList();
+
+            RecalcularPromedioObservaciones();
+
+            prueba.Color ??= string.Empty;
+            prueba.PesoMuestraInicial = MuestraInicialFija;
+            RecalcularPesoMuestraFinal();
+            prueba.FechaHoraPrueba ??= DateTime.Now;
+
+            var resultado = await PruebasService.Guardar(prueba);
+
+            bool guardadoOk = false;
+            resultado.OnSuccess(() => guardadoOk = true);
+            resultado.OnFailure(() =>
+            {
+                mensajeError = "No se pudieron guardar los cambios de la prueba de laboratorio.";
+            });
+
+            if (guardadoOk)
+            {
+                Navigation.NavigateTo("/PruebasLaboratorio");
+            }
+        }
+        catch (Exception ex)
+        {
+            var detalle = ex.InnerException?.InnerException?.Message
+                       ?? ex.InnerException?.Message
+                       ?? ex.Message;
+            mensajeError = $"Error al actualizar la prueba: {detalle}";
+        }
+        finally
+        {
+            guardando = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        disposed = true;
+        AuthStateProvider.AuthenticationStateChanged -= OnAuthenticationStateChanged;
+    }
+}
