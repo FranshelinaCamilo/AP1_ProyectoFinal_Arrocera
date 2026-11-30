@@ -1,4 +1,4 @@
-ï»¿using Aplicada1.Core;
+using Aplicada1.Core;
 using Arrocera.Web.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -13,12 +13,12 @@ public class UsuariosService(
     public async Task<Result> Guardar(ApplicationUser usuario, string? password = null)
     {
         if (string.IsNullOrWhiteSpace(usuario.Email))
-            return Result.Failure(new Error("Correo Requerido", "El correo electrÃ³nico es obligatorio"));
+            return Result.Failure(new Error("Correo Requerido", "El correo electrónico es obligatorio"));
 
         if (!await Existe(usuario.Id))
         {
             if (string.IsNullOrWhiteSpace(password))
-                return Result.Failure(new Error("ContraseÃ±a Requerida", "Debe indicar una contraseÃ±a para crear el usuario"));
+                return Result.Failure(new Error("Contraseña Requerida", "Debe indicar una contraseña para crear el usuario"));
 
             var inserto = await Insertar(usuario, password);
             return inserto

@@ -1,4 +1,4 @@
-ï»¿using Aplicada1.Core;
+using Aplicada1.Core;
 using Arrocera.Web.Data;
 using Arrocera.Web.Models;
 using Microsoft.EntityFrameworkCore;
@@ -15,10 +15,10 @@ public class PruebasLaboratorioService(IDbContextFactory<ApplicationDbContext> c
             return Result.Failure(new Error("DatosInvalidos", "La prueba de laboratorio no puede ser nula."));
 
         if (prueba.TicketPesajeId <= 0)
-            return Result.Failure(new Error("TicketRequerido", "Debe asociarse un ticket de pesaje vÃ¡lido."));
+            return Result.Failure(new Error("TicketRequerido", "Debe asociarse un ticket de pesaje válido."));
 
         if (string.IsNullOrWhiteSpace(prueba.AnalistaId))
-            return Result.Failure(new Error("AnalistaRequerido", "Debe asignarse un analista vÃ¡lido a la prueba de laboratorio."));
+            return Result.Failure(new Error("AnalistaRequerido", "Debe asignarse un analista válido a la prueba de laboratorio."));
 
         try
         {

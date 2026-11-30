@@ -1,4 +1,4 @@
-Ôªøusing Aplicada1.Core;
+using Aplicada1.Core;
 using Arrocera.Web.Data;
 using Arrocera.Web.Models;
 using Microsoft.EntityFrameworkCore;
@@ -13,12 +13,12 @@ public class CategoriasArrozService(IDbContextFactory<ApplicationDbContext> cont
         categoria.Nombre = categoria.Nombre.Trim();
 
         if (categoria.PartiduraMinima > categoria.PartiduraMaxima)
-            return Result.Failure(new Error("Rango Inv√°lido", "La partidura m√≠nima no puede ser mayor que la m√°xima"));
+            return Result.Failure(new Error("Rango Inv·lido", "La partidura mÌnima no puede ser mayor que la m·xima"));
 
         if (!await Existe(categoria.CategoriaArrozId))
         {
             if (await ExisteNombre(categoria.Nombre))
-                return Result.Failure(new Error("Nombre Duplicado", "Ya existe una categor√≠a registrada con ese nombre"));
+                return Result.Failure(new Error("Nombre Duplicado", "Ya existe una categorÌa registrada con ese nombre"));
 
             var inserto = await Insertar(categoria);
             return Result.Success(inserto);
@@ -26,7 +26,7 @@ public class CategoriasArrozService(IDbContextFactory<ApplicationDbContext> cont
         else
         {
             if (await ExisteNombre(categoria.Nombre, categoria.CategoriaArrozId))
-                return Result.Failure(new Error("Nombre Duplicado", "Ya existe otra categor√≠a registrada con ese nombre"));
+                return Result.Failure(new Error("Nombre Duplicado", "Ya existe otra categorÌa registrada con ese nombre"));
 
             var modifico = await Modificar(categoria);
             return Result.Success(modifico);
