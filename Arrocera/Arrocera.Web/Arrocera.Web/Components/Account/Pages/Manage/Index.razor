@@ -2,12 +2,13 @@
 @layout MainLayout
 
 @using System.ComponentModel.DataAnnotations
+@using System.Security.Claims
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.AspNetCore.Hosting
 @using Arrocera.Web.Data
 @using Arrocera.Web.Components.Layout
 
-@attribute [Authorize(Roles = "Administrador")]
+@attribute [Authorize(Roles = "Administrador, Analista")]
 @inject UserManager<ApplicationUser> UserManager
 @inject RoleManager<IdentityRole> RoleManager
 @inject SignInManager<ApplicationUser> SignInManager
@@ -114,9 +115,9 @@
                             <div class="fw-bold mb-1" style="color: #06093D; font-size: 1.05rem;">
                                 @(string.IsNullOrWhiteSpace(Input.NombreCompleto) ? username : Input.NombreCompleto)
                             </div>
-                            @if (!string.IsNullOrWhiteSpace(Input.Cargo))
+                            @if (!string.IsNullOrWhiteSpace(cargoActual))
                             {
-                                <div class="small text-muted mb-2">@Input.Cargo</div>
+                                <div class="small text-muted mb-2">@cargoActual</div>
                             }
                             <label for="avatarFile" class="form-label fw-semibold small mb-1" style="color: #06093D;">
                                 Foto de perfil (JPG, PNG, WEBP &mdash; m&aacute;x. 2 MB)
@@ -150,15 +151,30 @@
                 </div>
 
                 <div class="form-floating mb-3">
-                    <InputSelect @bind-Value="Input.Cargo"
-                                 id="Input.Cargo"
-                                 class="form-select">
-                        <option value="">Elija una opci&oacute;n</option>
-                        <option value="Administrador">Administrador</option>
-                        <option value="Analista">Analista</option>
-                    </InputSelect>
-                    <label for="Input.Cargo" class="form-label">Cargo / Rol</label>
-                    <ValidationMessage For="() => Input.Cargo" class="text-danger small" />
+                    @if (canEditCargo)
+                    {
+                        <InputSelect @bind-Value="Input.Cargo"
+                                     id="Input.Cargo"
+                                     class="form-select">
+                            <option value="">Elija una opci&oacute;n</option>
+                            <option value="Administrador">Administrador</option>
+                            <option value="Analista">Analista</option>
+                        </InputSelect>
+                    }
+                    else
+                    {
+                        <input type="text"
+                               value="@cargoActual"
+                               id="CargoSoloLectura"
+                               class="form-control"
+                               placeholder="Cargo / Rol"
+                               disabled />
+                    }
+                    <label for="@(canEditCargo ? "Input.Cargo" : "CargoSoloLectura")" class="form-label">Cargo / Rol</label>
+                    @if (canEditCargo)
+                    {
+                        <ValidationMessage For="() => Input.Cargo" class="text-danger small" />
+                    }
                 </div>
 
                 <div class="form-floating mb-4">
@@ -191,6 +207,8 @@
     private string? username;
     private string? phoneNumber;
     private string? avatarUrl;
+    private string? cargoActual;
+    private bool canEditCargo;
 
     [CascadingParameter]
     private HttpContext HttpContext { get; set; } = default!;
@@ -209,16 +227,24 @@
             return;
         }
 
+        canEditCargo = HttpContext.User.IsInRole("Administrador");
+
         username = await UserManager.GetUserNameAsync(user);
         phoneNumber = await UserManager.GetPhoneNumberAsync(user);
         avatarUrl = user.AvatarUrl;
 
         var rolesActuales = await UserManager.GetRolesAsync(user);
-        var rolActual = rolesActuales.FirstOrDefault() ?? user.Cargo;
+        cargoActual = rolesActuales.FirstOrDefault()
+            ?? HttpContext.User.FindFirstValue(ClaimTypes.Role)
+            ?? user.Cargo;
 
         Input.PhoneNumber ??= phoneNumber;
         Input.NombreCompleto ??= user.NombreCompleto;
-        Input.Cargo ??= rolActual;
+
+        if (!canEditCargo || string.IsNullOrWhiteSpace(Input.Cargo))
+        {
+            Input.Cargo = cargoActual;
+        }
     }
 
     private async Task OnValidSubmitAsync()
@@ -227,6 +253,18 @@
         {
             RedirectManager.RedirectToInvalidUser(UserManager, HttpContext);
             return;
+        }
+
+        canEditCargo = HttpContext.User.IsInRole("Administrador");
+        var rolesActuales = await UserManager.GetRolesAsync(user);
+        var rolActual = rolesActuales.FirstOrDefault()
+            ?? HttpContext.User.FindFirstValue(ClaimTypes.Role)
+            ?? user.Cargo;
+
+        // Si no es Administrador, nunca se permite cambiar el cargo desde el formulario
+        if (!canEditCargo)
+        {
+            Input.Cargo = rolActual;
         }
 
         var hasChanges = false;
@@ -243,16 +281,21 @@
         }
 
         var nuevoNombre = Input.NombreCompleto?.Trim() ?? string.Empty;
-        var nuevoCargo = Input.Cargo?.Trim() ?? string.Empty;
+        var nuevoCargo = canEditCargo
+            ? (Input.Cargo?.Trim() ?? string.Empty)
+            : (rolActual?.Trim() ?? string.Empty);
 
-        var rolesActuales = await UserManager.GetRolesAsync(user);
-        var rolCambiado = !string.IsNullOrWhiteSpace(nuevoCargo) &&
+        var rolCambiado = canEditCargo &&
+            !string.IsNullOrWhiteSpace(nuevoCargo) &&
             (!rolesActuales.Contains(nuevoCargo) || rolesActuales.Count != 1);
 
-        if (user.NombreCompleto != nuevoNombre || user.Cargo != nuevoCargo)
+        if (user.NombreCompleto != nuevoNombre || (canEditCargo && user.Cargo != nuevoCargo))
         {
             user.NombreCompleto = nuevoNombre;
-            user.Cargo = nuevoCargo;
+            if (canEditCargo)
+            {
+                user.Cargo = nuevoCargo;
+            }
             hasChanges = true;
         }
 
