@@ -3,16 +3,24 @@
   "WorkspaceRootPath": "C:\\ProgramacionAplicadaI\\AP1_ProyectoFinal_Arrocera\\",
   "Documents": [
     {
-      "AbsoluteMoniker": "D:0:0:{B57499A2-65EC-019A-9B7B-D726357D1E01}|Arrocera\\Arrocera.Web\\Arrocera.Web\\Arrocera.Web.csproj|c:\\programacionaplicadai\\ap1_proyectofinal_arrocera\\arrocera\\arrocera.web\\arrocera.web\\components\\_imports.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
-      "RelativeMoniker": "D:0:0:{B57499A2-65EC-019A-9B7B-D726357D1E01}|Arrocera\\Arrocera.Web\\Arrocera.Web\\Arrocera.Web.csproj|solutionrelative:arrocera\\arrocera.web\\arrocera.web\\components\\_imports.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+      "AbsoluteMoniker": "D:0:0:{B57499A2-65EC-019A-9B7B-D726357D1E01}|Arrocera\\Arrocera.Web\\Arrocera.Web\\Arrocera.Web.csproj|c:\\programacionaplicadai\\ap1_proyectofinal_arrocera\\arrocera\\arrocera.web\\arrocera.web\\components\\pages\\pruebaslaboratoriopages\\pruebaslaboratorioedit.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B57499A2-65EC-019A-9B7B-D726357D1E01}|Arrocera\\Arrocera.Web\\Arrocera.Web\\Arrocera.Web.csproj|solutionrelative:arrocera\\arrocera.web\\arrocera.web\\components\\pages\\pruebaslaboratoriopages\\pruebaslaboratorioedit.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{B57499A2-65EC-019A-9B7B-D726357D1E01}|Arrocera\\Arrocera.Web\\Arrocera.Web\\Arrocera.Web.csproj|c:\\programacionaplicadai\\ap1_proyectofinal_arrocera\\arrocera\\arrocera.web\\arrocera.web\\data\\applicationdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{B57499A2-65EC-019A-9B7B-D726357D1E01}|Arrocera\\Arrocera.Web\\Arrocera.Web\\Arrocera.Web.csproj|solutionrelative:arrocera\\arrocera.web\\arrocera.web\\data\\applicationdbcontext.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{B57499A2-65EC-019A-9B7B-D726357D1E01}|Arrocera\\Arrocera.Web\\Arrocera.Web\\Arrocera.Web.csproj|c:\\programacionaplicadai\\ap1_proyectofinal_arrocera\\arrocera\\arrocera.web\\arrocera.web\\services\\pruebaslaboratorioservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{B57499A2-65EC-019A-9B7B-D726357D1E01}|Arrocera\\Arrocera.Web\\Arrocera.Web\\Arrocera.Web.csproj|solutionrelative:arrocera\\arrocera.web\\arrocera.web\\services\\pruebaslaboratorioservice.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
     },
     {
-      "AbsoluteMoniker": "D:0:0:{B57499A2-65EC-019A-9B7B-D726357D1E01}|Arrocera\\Arrocera.Web\\Arrocera.Web\\Arrocera.Web.csproj|c:\\programacionaplicadai\\ap1_proyectofinal_arrocera\\arrocera\\arrocera.web\\arrocera.web\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
-      "RelativeMoniker": "D:0:0:{B57499A2-65EC-019A-9B7B-D726357D1E01}|Arrocera\\Arrocera.Web\\Arrocera.Web\\Arrocera.Web.csproj|solutionrelative:arrocera\\arrocera.web\\arrocera.web\\program.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+      "AbsoluteMoniker": "D:0:0:{B57499A2-65EC-019A-9B7B-D726357D1E01}|Arrocera\\Arrocera.Web\\Arrocera.Web\\Arrocera.Web.csproj|c:\\programacionaplicadai\\ap1_proyectofinal_arrocera\\arrocera\\arrocera.web\\arrocera.web\\components\\pages\\pruebaslaboratoriopages\\pruebaslaboratoriocreate2.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B57499A2-65EC-019A-9B7B-D726357D1E01}|Arrocera\\Arrocera.Web\\Arrocera.Web\\Arrocera.Web.csproj|solutionrelative:arrocera\\arrocera.web\\arrocera.web\\components\\pages\\pruebaslaboratoriopages\\pruebaslaboratoriocreate2.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B57499A2-65EC-019A-9B7B-D726357D1E01}|Arrocera\\Arrocera.Web\\Arrocera.Web\\Arrocera.Web.csproj|c:\\programacionaplicadai\\ap1_proyectofinal_arrocera\\arrocera\\arrocera.web\\arrocera.web\\components\\pages\\ticketspesajespages\\ticketspesajeindex.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B57499A2-65EC-019A-9B7B-D726357D1E01}|Arrocera\\Arrocera.Web\\Arrocera.Web\\Arrocera.Web.csproj|solutionrelative:arrocera\\arrocera.web\\arrocera.web\\components\\pages\\ticketspesajespages\\ticketspesajeindex.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{B57499A2-65EC-019A-9B7B-D726357D1E01}|Arrocera\\Arrocera.Web\\Arrocera.Web\\Arrocera.Web.csproj|c:\\programacionaplicadai\\ap1_proyectofinal_arrocera\\arrocera\\arrocera.web\\arrocera.web\\components\\pages\\ticketspesajespages\\ticketpesajeedit.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{B57499A2-65EC-019A-9B7B-D726357D1E01}|Arrocera\\Arrocera.Web\\Arrocera.Web\\Arrocera.Web.csproj|solutionrelative:arrocera\\arrocera.web\\arrocera.web\\components\\pages\\ticketspesajespages\\ticketpesajeedit.razor||{40D31677-CBC0-4297-A9EF-89D907823A98}"
     }
   ],
   "DocumentGroupContainers": [
@@ -22,26 +30,8 @@
       "DocumentGroups": [
         {
           "DockedWidth": 200,
-          "SelectedChildIndex": 3,
+          "SelectedChildIndex": 1,
           "Children": [
-            {
-              "$type": "Document",
-              "DocumentIndex": 1,
-              "Title": "ApplicationDbContext.cs",
-              "DocumentMoniker": "C:\\ProgramacionAplicadaI\\AP1_ProyectoFinal_Arrocera\\Arrocera\\Arrocera.Web\\Arrocera.Web\\Data\\ApplicationDbContext.cs",
-              "RelativeDocumentMoniker": "Arrocera\\Arrocera.Web\\Arrocera.Web\\Data\\ApplicationDbContext.cs",
-              "ToolTip": "C:\\ProgramacionAplicadaI\\AP1_ProyectoFinal_Arrocera\\Arrocera\\Arrocera.Web\\Arrocera.Web\\Data\\ApplicationDbContext.cs",
-              "RelativeToolTip": "Arrocera\\Arrocera.Web\\Arrocera.Web\\Data\\ApplicationDbContext.cs",
-              "ViewState": "AgIAAAcAAAAAAAAAAAAuwAgAAAAkAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-29T23:12:05.759Z",
-              "EditorCaption": "",
-              "OwnerCaption": "%2"
-            },
-            {
-              "$type": "Bookmark",
-              "Name": "ST:0:0:{1c4feeaa-4718-4aa9-859d-94ce25d182ba}"
-            },
             {
               "$type": "Bookmark",
               "Name": "ST:0:0:{1c64b9c2-e352-428e-a56d-0ace190b99a6}"
@@ -49,28 +39,70 @@
             {
               "$type": "Document",
               "DocumentIndex": 0,
-              "Title": "_Imports.razor",
-              "DocumentMoniker": "C:\\ProgramacionAplicadaI\\AP1_ProyectoFinal_Arrocera\\Arrocera\\Arrocera.Web\\Arrocera.Web\\Components\\_Imports.razor",
-              "RelativeDocumentMoniker": "Arrocera\\Arrocera.Web\\Arrocera.Web\\Components\\_Imports.razor",
-              "ToolTip": "C:\\ProgramacionAplicadaI\\AP1_ProyectoFinal_Arrocera\\Arrocera\\Arrocera.Web\\Arrocera.Web\\Components\\_Imports.razor",
-              "RelativeToolTip": "Arrocera\\Arrocera.Web\\Arrocera.Web\\Components\\_Imports.razor",
-              "ViewState": "AgIAAAkAAAAAAAAAAAAowBcAAAAAAAAAAAAAAA==",
+              "Title": "PruebasLaboratorioEdit.razor",
+              "DocumentMoniker": "C:\\ProgramacionAplicadaI\\AP1_ProyectoFinal_Arrocera\\Arrocera\\Arrocera.Web\\Arrocera.Web\\Components\\Pages\\PruebasLaboratorioPages\\PruebasLaboratorioEdit.razor",
+              "RelativeDocumentMoniker": "Arrocera\\Arrocera.Web\\Arrocera.Web\\Components\\Pages\\PruebasLaboratorioPages\\PruebasLaboratorioEdit.razor",
+              "ToolTip": "C:\\ProgramacionAplicadaI\\AP1_ProyectoFinal_Arrocera\\Arrocera\\Arrocera.Web\\Arrocera.Web\\Components\\Pages\\PruebasLaboratorioPages\\PruebasLaboratorioEdit.razor",
+              "RelativeToolTip": "Arrocera\\Arrocera.Web\\Arrocera.Web\\Components\\Pages\\PruebasLaboratorioPages\\PruebasLaboratorioEdit.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
               "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
-              "WhenOpened": "2026-11-29T22:51:43.649Z",
+              "WhenOpened": "2026-11-30T00:31:04.293Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "PruebasLaboratorioService.cs",
+              "DocumentMoniker": "C:\\ProgramacionAplicadaI\\AP1_ProyectoFinal_Arrocera\\Arrocera\\Arrocera.Web\\Arrocera.Web\\Services\\PruebasLaboratorioService.cs",
+              "RelativeDocumentMoniker": "Arrocera\\Arrocera.Web\\Arrocera.Web\\Services\\PruebasLaboratorioService.cs",
+              "ToolTip": "C:\\ProgramacionAplicadaI\\AP1_ProyectoFinal_Arrocera\\Arrocera\\Arrocera.Web\\Arrocera.Web\\Services\\PruebasLaboratorioService.cs",
+              "RelativeToolTip": "Arrocera\\Arrocera.Web\\Arrocera.Web\\Services\\PruebasLaboratorioService.cs",
+              "ViewState": "AgIAAKYAAAAAAAAAAAAQwLYAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-11-30T00:23:15.181Z",
               "EditorCaption": "",
               "OwnerCaption": "%2"
             },
             {
               "$type": "Document",
               "DocumentIndex": 2,
-              "Title": "Program.cs",
-              "DocumentMoniker": "C:\\ProgramacionAplicadaI\\AP1_ProyectoFinal_Arrocera\\Arrocera\\Arrocera.Web\\Arrocera.Web\\Program.cs",
-              "RelativeDocumentMoniker": "Arrocera\\Arrocera.Web\\Arrocera.Web\\Program.cs",
-              "ToolTip": "C:\\ProgramacionAplicadaI\\AP1_ProyectoFinal_Arrocera\\Arrocera\\Arrocera.Web\\Arrocera.Web\\Program.cs",
-              "RelativeToolTip": "Arrocera\\Arrocera.Web\\Arrocera.Web\\Program.cs",
-              "ViewState": "AgIAAAwAAAAAAAAAAAASwBUAAAAAAAAAAAAAAA==",
-              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
-              "WhenOpened": "2026-11-29T21:32:47.323Z",
+              "Title": "PruebasLaboratorioCreate2.razor",
+              "DocumentMoniker": "C:\\ProgramacionAplicadaI\\AP1_ProyectoFinal_Arrocera\\Arrocera\\Arrocera.Web\\Arrocera.Web\\Components\\Pages\\PruebasLaboratorioPages\\PruebasLaboratorioCreate2.razor",
+              "RelativeDocumentMoniker": "Arrocera\\Arrocera.Web\\Arrocera.Web\\Components\\Pages\\PruebasLaboratorioPages\\PruebasLaboratorioCreate2.razor",
+              "ToolTip": "C:\\ProgramacionAplicadaI\\AP1_ProyectoFinal_Arrocera\\Arrocera\\Arrocera.Web\\Arrocera.Web\\Components\\Pages\\PruebasLaboratorioPages\\PruebasLaboratorioCreate2.razor",
+              "RelativeToolTip": "Arrocera\\Arrocera.Web\\Arrocera.Web\\Components\\Pages\\PruebasLaboratorioPages\\PruebasLaboratorioCreate2.razor",
+              "ViewState": "AgIAAO8BAAAAAAAAAAAgwPgBAAAFAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-30T00:22:52.039Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "TicketsPesajeIndex.razor",
+              "DocumentMoniker": "C:\\ProgramacionAplicadaI\\AP1_ProyectoFinal_Arrocera\\Arrocera\\Arrocera.Web\\Arrocera.Web\\Components\\Pages\\TicketsPesajesPages\\TicketsPesajeIndex.razor",
+              "RelativeDocumentMoniker": "Arrocera\\Arrocera.Web\\Arrocera.Web\\Components\\Pages\\TicketsPesajesPages\\TicketsPesajeIndex.razor",
+              "ToolTip": "C:\\ProgramacionAplicadaI\\AP1_ProyectoFinal_Arrocera\\Arrocera\\Arrocera.Web\\Arrocera.Web\\Components\\Pages\\TicketsPesajesPages\\TicketsPesajeIndex.razor",
+              "RelativeToolTip": "Arrocera\\Arrocera.Web\\Arrocera.Web\\Components\\Pages\\TicketsPesajesPages\\TicketsPesajeIndex.razor",
+              "ViewState": "AgIAAEUAAAAAAAAAAAAAAEcAAAA9AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-30T00:17:28.176Z",
+              "EditorCaption": "",
+              "OwnerCaption": "%2"
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "TicketPesajeEdit.razor",
+              "DocumentMoniker": "C:\\ProgramacionAplicadaI\\AP1_ProyectoFinal_Arrocera\\Arrocera\\Arrocera.Web\\Arrocera.Web\\Components\\Pages\\TicketsPesajesPages\\TicketPesajeEdit.razor",
+              "RelativeDocumentMoniker": "Arrocera\\Arrocera.Web\\Arrocera.Web\\Components\\Pages\\TicketsPesajesPages\\TicketPesajeEdit.razor",
+              "ToolTip": "C:\\ProgramacionAplicadaI\\AP1_ProyectoFinal_Arrocera\\Arrocera\\Arrocera.Web\\Arrocera.Web\\Components\\Pages\\TicketsPesajesPages\\TicketPesajeEdit.razor",
+              "RelativeToolTip": "Arrocera\\Arrocera.Web\\Arrocera.Web\\Components\\Pages\\TicketsPesajesPages\\TicketPesajeEdit.razor",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAAAAAAAAfAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-11-30T00:17:23.016Z",
               "EditorCaption": "",
               "OwnerCaption": "%2"
             }

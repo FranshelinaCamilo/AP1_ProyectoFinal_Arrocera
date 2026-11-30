@@ -1,0 +1,82 @@
+﻿.lab-page-wrapper {
+    max-width: 1120px;
+    margin: 1.5rem auto 3rem;
+    padding: 0 1rem;
+}
+
+.lab-card {
+    border: 1.5px solid #94a3b8;
+    border-radius: 14px;
+    overflow: hidden;
+    background-color: #ffffff;
+}
+
+.lab-header {
+    background-color: #f4f6fb;
+    border-bottom: 1px solid #cbd5e1;
+    color: #06093D;
+    padding: 1.15rem 1.5rem;
+}
+
+.fase-pill {
+    display: inline-block;
+    background-color: #0A0C2E;
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.22rem 0.65rem;
+    border-radius: 999px;
+    letter-spacing: 0.02em;
+}
+
+.lab-section {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 1.15rem 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.section-title {
+    color: #06093D;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.9rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid #cbd5e1;
+}
+
+.readonly-box {
+    background-color: #eef2f6 !important;
+    color: #06093D;
+    border-color: #cbd5e1;
+    cursor: default;
+}
+
+.lab-footer {
+    background-color: #f4f6fb;
+    border-top: 1px solid #cbd5e1;
+    padding: 1rem 1.5rem;
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+    .lab-footer .btn-primary {
+        background-color: #0A0C2E;
+        border-color: #0A0C2E;
+        font-weight: 600;
+    }
+
+        .lab-footer .btn-primary:hover,
+        .lab-footer .btn-primary:focus {
+            background-color: #06093D;
+            border-color: #06093D;
+        }
+
+::deep .validation-message {
+    color: #dc2626;
+    font-size: 0.85rem;
+    margin-top: 0.25rem;
+}
