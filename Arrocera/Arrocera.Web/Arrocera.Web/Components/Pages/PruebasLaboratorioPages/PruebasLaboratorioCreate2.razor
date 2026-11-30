@@ -1,7 +1,11 @@
 ﻿@page "/PruebasLaboratorio/Crear/Fase2/{TicketPesajeId:int}"
 
+@implements IDisposable
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
 @attribute [Authorize(Roles = "Administrador")]
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
+@inject PruebasLaboratorioService PruebasService
 @inject AuthenticationStateProvider AuthStateProvider
 @inject NavigationManager Navigation
 @rendermode InteractiveServer
@@ -187,7 +191,7 @@
                             </tr>
                         </thead>
                         <tbody class="text-center">
-                            @foreach (var detalle in prueba.PruebasLaboratorioDetalle)
+                            @foreach (var detalle in prueba.PruebasLaboratorioDetalle ?? [])
                             {
                                 <tr>
                                     <td>@(detalle.Observacion?.Nombre ?? ObtenerNombreObservacion(detalle.ObservacionId))</td>
@@ -233,7 +237,7 @@
     private const double MuestraInicialFija = 200.0;
 
     private TicketsPesaje? ticket;
-    private PruebasLaboratorio prueba = new();
+    private PruebasLaboratorio prueba = new() { PruebasLaboratorioDetalle = [] };
     private PruebasLaboratorioDetalle detalleSeleccionado = new();
     private List<CategoriasArroz> categoriasDisponibles = [];
     private List<Observaciones> observacionesDisponibles = [];
@@ -242,9 +246,12 @@
     private string? mensajeError;
     private string? avisoCategoria;
     private bool guardando;
+    private bool disposed;
 
     protected override async Task OnInitializedAsync()
     {
+        AuthStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
+
         if (TicketPesajeId <= 0)
         {
             Navigation.NavigateTo("/PruebasLaboratorio/Crear");
@@ -288,9 +295,38 @@
             PesoMuestraInicial = MuestraInicialFija,
             PesoMuestraFinal = 0,
             Estado = "Pendiente",
+            PruebasLaboratorioDetalle = [],
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };
+    }
+
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> task)
+    {
+        if (disposed)
+            return;
+
+        _ = InvokeAsync(async () =>
+        {
+            try
+            {
+                var authState = await task;
+                if (disposed)
+                    return;
+
+                var userId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (!string.IsNullOrWhiteSpace(userId))
+                {
+                    prueba.AnalistaId = userId;
+                }
+
+                StateHasChanged();
+            }
+            catch (ObjectDisposedException)
+            {
+                // Ignorar si el componente ya fue destruido
+            }
+        });
     }
 
     private void OnPesoSecoChanged(double pesoSeco)
@@ -335,6 +371,8 @@
 
     private Task HandleObservacionSelected((Observaciones Observacion, double Cantidad) selection)
     {
+        prueba.PruebasLaboratorioDetalle ??= [];
+
         var existente = prueba.PruebasLaboratorioDetalle
             .FirstOrDefault(d => d.ObservacionId == selection.Observacion.ObservacionId);
 
@@ -359,7 +397,7 @@
 
     private void RemoverDetalle(PruebasLaboratorioDetalle detalle)
     {
-        prueba.PruebasLaboratorioDetalle.Remove(detalle);
+        prueba.PruebasLaboratorioDetalle?.Remove(detalle);
         detalleSeleccionado = new PruebasLaboratorioDetalle
         {
             ObservacionId = detalle.ObservacionId,
@@ -370,15 +408,16 @@
 
     private void RecalcularPromedioObservaciones()
     {
-        if (prueba.PruebasLaboratorioDetalle.Count == 0)
+        var detalles = prueba.PruebasLaboratorioDetalle ?? [];
+        if (detalles.Count == 0)
         {
             promedioObservaciones = 0;
             return;
         }
 
-        promedioObservaciones = Math.Round(prueba.PruebasLaboratorioDetalle.Average(d => d.Cantidad), 2);
+        promedioObservaciones = Math.Round(detalles.Average(d => d.Cantidad), 2);
 
-        foreach (var fila in prueba.PruebasLaboratorioDetalle)
+        foreach (var fila in detalles)
         {
             fila.Total = promedioObservaciones;
         }
@@ -397,6 +436,12 @@
 
         try
         {
+            if (TicketPesajeId <= 0 || prueba.TicketPesajeId <= 0)
+            {
+                mensajeError = "El ticket de pesaje asociado no es válido.";
+                return;
+            }
+
             if (string.IsNullOrWhiteSpace(prueba.AnalistaId))
             {
                 var authState = await AuthStateProvider.GetAuthenticationStateAsync();
@@ -415,33 +460,38 @@
                 return;
             }
 
-            prueba.PruebasLaboratorioDetalle = prueba.PruebasLaboratorioDetalle
-                .Where(d => d.ObservacionId > 0)
+            prueba.PruebasLaboratorioDetalle = (prueba.PruebasLaboratorioDetalle ?? [])
+                .Where(d => d is not null && d.ObservacionId > 0)
                 .ToList();
 
             RecalcularPromedioObservaciones();
 
+            prueba.Color ??= string.Empty;
             prueba.PesoMuestraInicial = MuestraInicialFija;
             RecalcularPesoMuestraFinal();
             prueba.FechaHoraPrueba ??= DateTime.Now;
-            prueba.CreatedAt = DateTime.UtcNow;
-            prueba.UpdatedAt = DateTime.UtcNow;
-            prueba.Estado = "Pendiente";
-
-            await using var context = await DbFactory.CreateDbContextAsync();
-
-            context.PruebasLaboratorio.Add(prueba);
-            await context.SaveChangesAsync();
-
             prueba.Estado = "Completado";
-            prueba.UpdatedAt = DateTime.UtcNow;
-            await context.SaveChangesAsync();
 
-            Navigation.NavigateTo("/PruebasLaboratorio");
+            var resultado = await PruebasService.Guardar(prueba);
+
+            bool guardadoOk = false;
+            resultado.OnSuccess(() => guardadoOk = true);
+            resultado.OnFailure(() =>
+            {
+                mensajeError = "No se pudo guardar la prueba de laboratorio. Revisa los datos o si ya existe una prueba asociada a este ticket.";
+            });
+
+            if (guardadoOk)
+            {
+                Navigation.NavigateTo("/PruebasLaboratorio");
+            }
         }
         catch (Exception ex)
         {
-            mensajeError = $"Error al guardar la prueba: {ex.Message}";
+            var detalle = ex.InnerException?.InnerException?.Message
+                       ?? ex.InnerException?.Message
+                       ?? ex.Message;
+            mensajeError = $"Error al guardar la prueba: {detalle}";
         }
         finally
         {
@@ -452,5 +502,11 @@
     private void VolverAFase1()
     {
         Navigation.NavigateTo("/PruebasLaboratorio/Crear");
+    }
+
+    public void Dispose()
+    {
+        disposed = true;
+        AuthStateProvider.AuthenticationStateChanged -= OnAuthenticationStateChanged;
     }
 }
