@@ -1,6 +1,7 @@
 ﻿@page "/TicketsPesaje/Crear"
 @layout MainLayout
 @rendermode InteractiveServer
+@implements IDisposable
 
 @attribute [Authorize(Roles = "Administrador, Analista")]
 @inject TicketsPesajeService ticketsService
@@ -97,17 +98,16 @@
     private List<Clientes> ListaClientes = new();
     private List<Variedades> ListaVariedades = new();
     private bool isSaving;
+    private string currentUserId = string.Empty;
 
     protected override async Task OnInitializedAsync()
     {
-        var authState = await authStateProvider.GetAuthenticationStateAsync();
-        var userId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier)
-                  ?? authState.User.FindFirstValue("sub")
-                  ?? string.Empty;
+        authStateProvider.AuthenticationStateChanged += OnAuthenticationStateChanged;
 
+        currentUserId = await ResolveUserIdAsync();
         Ticket = new TicketsPesaje
         {
-            UsuarioId = userId,
+            UsuarioId = currentUserId,
             FechaHora = DateTime.UtcNow,
             Estado = "Pendiente"
         };
@@ -121,6 +121,31 @@
         variedadesResult.OnFailure(() => toastService.ShowError("No se pudieron cargar las variedades."));
     }
 
+    private void OnAuthenticationStateChanged(Task<AuthenticationState> task)
+    {
+        _ = InvokeAsync(async () =>
+        {
+            var state = await task;
+            currentUserId = ExtractUserId(state);
+            if (!string.IsNullOrWhiteSpace(currentUserId))
+            {
+                Ticket.UsuarioId = currentUserId;
+            }
+            StateHasChanged();
+        });
+    }
+
+    private async Task<string> ResolveUserIdAsync()
+    {
+        var authState = await authStateProvider.GetAuthenticationStateAsync();
+        return ExtractUserId(authState);
+    }
+
+    private static string ExtractUserId(AuthenticationState authState) =>
+        authState.User.FindFirstValue(ClaimTypes.NameIdentifier)
+        ?? authState.User.FindFirstValue("sub")
+        ?? string.Empty;
+
     private async Task Guardar()
     {
         if (isSaving)
@@ -132,10 +157,7 @@
         {
             if (string.IsNullOrWhiteSpace(Ticket.UsuarioId))
             {
-                var authState = await authStateProvider.GetAuthenticationStateAsync();
-                Ticket.UsuarioId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier)
-                                ?? authState.User.FindFirstValue("sub")
-                                ?? string.Empty;
+                Ticket.UsuarioId = await ResolveUserIdAsync();
             }
 
             if (string.IsNullOrWhiteSpace(Ticket.UsuarioId))
@@ -165,5 +187,10 @@
         {
             isSaving = false;
         }
+    }
+
+    public void Dispose()
+    {
+        authStateProvider.AuthenticationStateChanged -= OnAuthenticationStateChanged;
     }
 }
