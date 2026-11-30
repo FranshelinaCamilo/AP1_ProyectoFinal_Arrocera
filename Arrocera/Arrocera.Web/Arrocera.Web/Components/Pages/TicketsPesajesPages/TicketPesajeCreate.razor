@@ -2,10 +2,13 @@
 @layout MainLayout
 @rendermode InteractiveServer
 
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Components.Authorization
 @attribute [Authorize(Roles = "Administrador, Operador")]
 @inject TicketsPesajeService ticketsService
 @inject ClientesService clientesService
 @inject VariedadesService variedadesService
+@inject AuthenticationStateProvider authStateProvider
 @inject ToastService toastService
 @inject NavigationManager navigationManager
 
@@ -31,7 +34,7 @@
                     <div class="col-md-6 mb-3">
                         <label class="form-label"><strong>Cliente</strong></label>
                         <InputSelect class="form-select" @bind-Value="Ticket.ClienteId">
-                            <option value="0" selected disabled>Seleccione un cliente</option>
+                            <option value="0" disabled>Seleccione un cliente</option>
                             @foreach (var cliente in ListaClientes)
                             {
                                 <option value="@cliente.ClienteId">@cliente.Nombre</option>
@@ -43,7 +46,7 @@
                     <div class="col-md-6 mb-3">
                         <label class="form-label"><strong>Variedad de Arroz</strong></label>
                         <InputSelect class="form-select" @bind-Value="Ticket.VariedadId">
-                            <option value="0" selected disabled>Seleccione una variedad</option>
+                            <option value="0" disabled>Seleccione una variedad</option>
                             @foreach (var variedad in ListaVariedades)
                             {
                                 <option value="@variedad.VariedadId">@variedad.Nombre</option>
@@ -92,20 +95,32 @@
 </EditForm>
 
 @code {
-    private TicketsPesaje Ticket = new TicketsPesaje() { FechaHora = DateTime.UtcNow, Estado = "Pendiente" };
+    private TicketsPesaje Ticket = new() { FechaHora = DateTime.UtcNow, Estado = "Pendiente" };
     private List<Clientes> ListaClientes = new();
     private List<Variedades> ListaVariedades = new();
     private bool isSaving;
 
     protected override async Task OnInitializedAsync()
     {
+        var authState = await authStateProvider.GetAuthenticationStateAsync();
+        var userId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                  ?? authState.User.FindFirstValue("sub")
+                  ?? string.Empty;
+
+        Ticket = new TicketsPesaje
+        {
+            UsuarioId = userId,
+            FechaHora = DateTime.UtcNow,
+            Estado = "Pendiente"
+        };
+
         var clientesResult = await clientesService.GetList(c => true);
-        clientesResult.OnSuccess(c => ListaClientes = c);
-        clientesResult.OnFailure(error => toastService.ShowError(error.Description));
+        clientesResult.OnSuccess(c => ListaClientes = c ?? new());
+        clientesResult.OnFailure(() => toastService.ShowError("No se pudieron cargar los clientes."));
 
         var variedadesResult = await variedadesService.GetList(v => true);
-        variedadesResult.OnSuccess(v => ListaVariedades = v);
-        variedadesResult.OnFailure(error => toastService.ShowError(error.Description));
+        variedadesResult.OnSuccess(v => ListaVariedades = v ?? new());
+        variedadesResult.OnFailure(() => toastService.ShowError("No se pudieron cargar las variedades."));
     }
 
     private async Task Guardar()
@@ -117,8 +132,22 @@
 
         try
         {
-            Ticket.NumeroTicket = Ticket.NumeroTicket.Trim();
-            Ticket.Placa = Ticket.Placa.Trim().ToUpper();
+            if (string.IsNullOrWhiteSpace(Ticket.UsuarioId))
+            {
+                var authState = await authStateProvider.GetAuthenticationStateAsync();
+                Ticket.UsuarioId = authState.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                                ?? authState.User.FindFirstValue("sub")
+                                ?? string.Empty;
+            }
+
+            if (string.IsNullOrWhiteSpace(Ticket.UsuarioId))
+            {
+                toastService.ShowError("No se pudo identificar el usuario autenticado.");
+                return;
+            }
+
+            Ticket.NumeroTicket = (Ticket.NumeroTicket ?? string.Empty).Trim();
+            Ticket.Placa = (Ticket.Placa ?? string.Empty).Trim().ToUpper();
             Ticket.FechaHora = DateTime.UtcNow;
 
             var crearResult = await ticketsService.Guardar(Ticket);

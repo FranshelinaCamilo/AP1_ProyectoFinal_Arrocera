@@ -40,29 +40,6 @@
                 </div>
             </div>
 
-<<<<<<< HEAD
-            <div class="grid mt-3 table-responsive">
-                <QuickGrid Items="@itemsQueryable" Class="table table-hover align-middle mb-0">
-                    <PropertyColumn Property="@(c => c.CategoriaArrozId)" Title="Id" Sortable="true" />
-                    <PropertyColumn Property="@(c => c.Nombre)" Title="Nombre" Sortable="true" />
-                    <PropertyColumn Property="@(c => c.PartiduraMinima)" Title="Mínima (%)" Sortable="true" />
-                    <PropertyColumn Property="@(c => c.PartiduraMaxima)" Title="Máxima (%)" Sortable="true" />
-                    <TemplateColumn Title="Estado" Sortable="true" SortBy="@(GridSort<CategoriasArroz>.ByDescending(c => c.Activo))">
-                        @if (context.Activo)
-                        {
-                            <span class="badge-activo">Activo</span>
-                        }
-                        else
-                        {
-                            <span class="badge-inactivo">Inactivo</span>
-                        }
-                    </TemplateColumn>
-                    <TemplateColumn Title="Opciones">
-                        <a href="/CategoriasArroz/Modificar/@context.CategoriaArrozId" class="btn btn-sm btn-outline-navy bi bi-pencil-square" title="Modificar"></a>
-                    </TemplateColumn>
-                </QuickGrid>
-            </div>
-=======
             @if (ListaCategorias.Count == 0)
             {
                 <div class="text-center py-5 my-3 border rounded-3 bg-light text-muted">
@@ -96,12 +73,11 @@
                             }
                         </TemplateColumn>
                         <TemplateColumn Title="Opciones">
-                            <a href="/CategoriaArroz/Modificar/@context.CategoriaArrozId" class="btn btn-sm btn-outline-navy bi bi-pencil-square" title="Modificar"></a>
+                            <a href="/CategoriasArroz/Modificar/@context.CategoriaArrozId" class="btn btn-sm btn-outline-navy bi bi-pencil-square" title="Modificar"></a>
                         </TemplateColumn>
                     </QuickGrid>
                 </div>
             }
->>>>>>> origin/main
         </div>
 
         <div class="card-footer d-flex justify-content-between align-items-center px-4 py-3 bg-light">

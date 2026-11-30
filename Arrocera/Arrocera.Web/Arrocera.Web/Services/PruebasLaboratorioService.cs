@@ -11,19 +11,44 @@ public class PruebasLaboratorioService(IDbContextFactory<ApplicationDbContext> c
 {
     public async Task<Result> Guardar(PruebasLaboratorio prueba)
     {
-        if (!await Existe(prueba.PruebaLaboratorioId))
+        if (prueba is null)
+            return Result.Failure(new Error("DatosInvalidos", "La prueba de laboratorio no puede ser nula."));
+
+        if (prueba.TicketPesajeId <= 0)
+            return Result.Failure(new Error("TicketRequerido", "Debe asociarse un ticket de pesaje válido."));
+
+        if (string.IsNullOrWhiteSpace(prueba.AnalistaId))
+            return Result.Failure(new Error("AnalistaRequerido", "Debe asignarse un analista válido a la prueba de laboratorio."));
+
+        try
         {
-            var inserto = await Insertar(prueba);
-            return inserto
-                ? Result.Success(true)
-                : Result.Failure(new Error("ErrorGuardar", "No se pudo registrar la prueba de laboratorio."));
+            if (!await Existe(prueba.PruebaLaboratorioId))
+            {
+                var inserto = await Insertar(prueba);
+                return inserto
+                    ? Result.Success(true)
+                    : Result.Failure(new Error("ErrorGuardar", "No se pudo registrar la prueba de laboratorio."));
+            }
+            else
+            {
+                var modifico = await Modificar(prueba);
+                return modifico
+                    ? Result.Success(true)
+                    : Result.Failure(new Error("ErrorModificar", "No se pudo actualizar la prueba de laboratorio."));
+            }
         }
-        else
+        catch (DbUpdateException ex)
         {
-            var modifico = await Modificar(prueba);
-            return modifico
-                ? Result.Success(true)
-                : Result.Failure(new Error("ErrorModificar", "No se pudo actualizar la prueba de laboratorio."));
+            var detalle = ex.InnerException?.InnerException?.Message
+                       ?? ex.InnerException?.Message
+                       ?? ex.Message;
+
+            return Result.Failure(new Error("ErrorBD", $"Error al guardar en base de datos: {detalle}"));
+        }
+        catch (Exception ex)
+        {
+            var detalle = ex.InnerException?.Message ?? ex.Message;
+            return Result.Failure(new Error("ErrorInesperado", $"Error inesperado: {detalle}"));
         }
     }
 
@@ -41,8 +66,10 @@ public class PruebasLaboratorioService(IDbContextFactory<ApplicationDbContext> c
         prueba.TicketPesaje = null;
         prueba.Analista = null;
         prueba.CategoriaArroz = null;
+        prueba.Color ??= string.Empty;
         prueba.CreatedAt = DateTime.UtcNow;
         prueba.UpdatedAt = DateTime.UtcNow;
+        prueba.PruebasLaboratorioDetalle ??= [];
 
         foreach (var detalle in prueba.PruebasLaboratorioDetalle)
         {
@@ -73,8 +100,10 @@ public class PruebasLaboratorioService(IDbContextFactory<ApplicationDbContext> c
         prueba.TicketPesaje = null;
         prueba.Analista = null;
         prueba.CategoriaArroz = null;
+        prueba.Color ??= string.Empty;
         prueba.CreatedAt = pruebaExistente.CreatedAt;
         prueba.UpdatedAt = DateTime.UtcNow;
+        prueba.PruebasLaboratorioDetalle ??= [];
 
         foreach (var detalle in prueba.PruebasLaboratorioDetalle)
         {
