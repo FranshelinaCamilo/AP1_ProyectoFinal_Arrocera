@@ -1,4 +1,4 @@
-ï»¿using Aplicada1.Core;
+using Aplicada1.Core;
 using Arrocera.Web.Data;
 using Arrocera.Web.Models;
 using Microsoft.EntityFrameworkCore;
@@ -16,7 +16,7 @@ public class TicketsPesajeService(IDbContextFactory<ApplicationDbContext> contex
         if (!await Existe(ticket.TicketPesajeId))
         {
             if (await ExisteNumeroTicket(ticket.NumeroTicket))
-                return Result.Failure(new Error("Ticket Duplicado", "Ya existe un ticket registrado con ese nÃºmero"));
+                return Result.Failure(new Error("Ticket Duplicado", "Ya existe un ticket registrado con ese número"));
 
             ticket.CreatedAt = DateTime.UtcNow;
             ticket.UpdatedAt = DateTime.UtcNow;
@@ -26,7 +26,7 @@ public class TicketsPesajeService(IDbContextFactory<ApplicationDbContext> contex
         else
         {
             if (await ExisteNumeroTicket(ticket.NumeroTicket, ticket.TicketPesajeId))
-                return Result.Failure(new Error("Ticket Duplicado", "Ya existe otro ticket registrado con ese nÃºmero"));
+                return Result.Failure(new Error("Ticket Duplicado", "Ya existe otro ticket registrado con ese número"));
 
             ticket.UpdatedAt = DateTime.UtcNow;
             var modifico = await Modificar(ticket);

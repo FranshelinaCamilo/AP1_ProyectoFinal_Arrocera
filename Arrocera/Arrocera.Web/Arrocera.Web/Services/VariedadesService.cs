@@ -1,4 +1,4 @@
-﻿using Aplicada1.Core;
+using Aplicada1.Core;
 using Arrocera.Web.Data;
 using Arrocera.Web.Models;
 using Microsoft.EntityFrameworkCore;

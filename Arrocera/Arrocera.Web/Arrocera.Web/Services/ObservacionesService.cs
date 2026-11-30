@@ -1,4 +1,4 @@
-ï»¿using Aplicada1.Core;
+using Aplicada1.Core;
 using Arrocera.Web.Data;
 using Arrocera.Web.Models;
 using Microsoft.EntityFrameworkCore;
@@ -13,7 +13,7 @@ public class ObservacionesService(IDbContextFactory<ApplicationDbContext> contex
         if (!await Existe(observacion.ObservacionId))
         {
             if (await ExisteNombre(observacion.Nombre))
-                return Result.Failure(new Error("ObservaciÃ³n Duplicada", "Ya existe una observaciÃ³n registrada con ese nombre"));
+                return Result.Failure(new Error("Observación Duplicada", "Ya existe una observación registrada con ese nombre"));
 
             var inserto = await Insertar(observacion);
             return Result.Success(inserto);
