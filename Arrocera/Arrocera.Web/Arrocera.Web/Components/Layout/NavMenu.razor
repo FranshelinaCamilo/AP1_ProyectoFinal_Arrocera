@@ -8,9 +8,11 @@
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject IServiceScopeFactory ScopeFactory
 
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
 <div class="top-row ps-3 navbar navbar-light arrocera-top-row">
     <div class="container-fluid justify-content-center">
-        <a class="navbar-brand" href="/Home">
+        <a class="navbar-brand" href="/PruebasLaboratorio">
             <img src="lib/imagenes/ArroceraLogo.png"
                  alt="Arrocera Duarte SRL"
                  style="max-height: 70px" />
@@ -22,13 +24,6 @@
 
 <div class="nav-scrollable arrocera-sidebar" onclick="const t = document.querySelector('.navbar-toggler'); if (t instanceof HTMLElement) t.click();">
     <nav class="nav flex-column pt-2">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="Home" Match="NavLinkMatch.All">
-                <i class="bi bi-house-door-fill nav-icon" aria-hidden="true"></i>
-                <span>Home</span>
-            </NavLink>
-        </div>
-
         <div class="nav-item px-3">
             <NavLink class="nav-link" href="Clientes">
                 <i class="bi bi-person-lines-fill nav-icon" aria-hidden="true"></i>
@@ -104,14 +99,10 @@
                 </div>
 
                 <div class="nav-item px-3">
-                    <form action="Account/Logout" method="post">
-                        <AntiforgeryToken />
-                        <input type="hidden" name="ReturnUrl" value="" />
-                        <button type="submit" class="nav-link">
-                            <i class="bi bi-box-arrow-left nav-icon" aria-hidden="true"></i>
-                            <span>Logout</span>
-                        </button>
-                    </form>
+                    <button type="button" class="nav-link" data-bs-toggle="modal" data-bs-target="#modalCerrarSesion">
+                        <i class="bi bi-box-arrow-left nav-icon" aria-hidden="true"></i>
+                        <span>Logout</span>
+                    </button>
                 </div>
             </Authorized>
         </AuthorizeView>
