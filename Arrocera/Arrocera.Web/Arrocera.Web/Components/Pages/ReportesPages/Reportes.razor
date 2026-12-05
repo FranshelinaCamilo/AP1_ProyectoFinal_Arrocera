@@ -1,0 +1,725 @@
+﻿@page "/Reportes"
+@rendermode InteractiveServer
+@using System.Globalization
+@using System.Text
+@using Microsoft.JSInterop
+@using Arrocera.Web.Services
+@using ClosedXML.Excel
+
+@inject TicketsPesajeService TicketsPesajeService
+@inject PruebasLaboratorioService PruebasLaboratorioService
+@inject IJSRuntime JS
+
+<PageTitle>Reportes — Gestión Arrocera</PageTitle>
+
+<div class="reportes-page">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 no-print">
+        <div>
+            <span class="reportes-eyebrow">Análisis y Exportación</span>
+            <h1 class="reportes-title mb-1">Reportes Operativos</h1>
+            <p class="reportes-subtitle mb-0">Filtra registros de pesaje o laboratorio y expórtalos a Excel o PDF.</p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-report-primary" @onclick="ExportarExcelAsync" disabled="@(_filasFiltradas.Count == 0)">
+                <i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i> Exportar Excel
+            </button>
+            <button type="button" class="btn btn-report-outline" @onclick="ImprimirReporteAsync" disabled="@(_filasFiltradas.Count == 0)">
+                <i class="bi bi-printer me-1" aria-hidden="true"></i> Imprimir / PDF
+            </button>
+        </div>
+    </div>
+
+    <section class="filter-card mb-4 no-print">
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-3">
+                <label class="form-label fw-semibold">Tipo de Reporte</label>
+                <select class="form-select" @bind="_tipoReporte" @bind:after="CargarYFiltrarAsync">
+                    <option value="Tickets">Tickets de Pesaje</option>
+                    <option value="Laboratorio">Pruebas de Laboratorio</option>
+                </select>
+            </div>
+
+            <div class="col-12 col-md-3">
+                <label class="form-label fw-semibold">Desde</label>
+                <input type="date" class="form-control" @bind="_fechaDesde" @bind:after="AplicarFiltros" />
+            </div>
+
+            <div class="col-12 col-md-3">
+                <label class="form-label fw-semibold">Hasta</label>
+                <input type="date" class="form-control" @bind="_fechaHasta" @bind:after="AplicarFiltros" />
+            </div>
+
+            <div class="col-12 col-md-3">
+                <label class="form-label fw-semibold">Buscar</label>
+                <div class="input-group">
+                    <input type="text" class="form-control" placeholder="Ticket, placa, cliente, estado..." @bind="_textoBusqueda" @bind:event="oninput" @bind:after="AplicarFiltros" />
+                    <button type="button" class="btn btn-outline-secondary" @onclick="LimpiarFiltros" title="Limpiar filtros">
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    @if (!string.IsNullOrWhiteSpace(_mensajeError))
+    {
+        <div class="alert alert-danger no-print" role="alert">@_mensajeError</div>
+    }
+
+    @if (!_cargando && _filasFiltradas.Count > 0)
+    {
+        var puntosFecha = ObtenerPuntosPorFecha();
+        var puntosEstado = ObtenerPuntosPorEstado();
+        var maxFecha = puntosFecha.Count > 0 ? Math.Max(puntosFecha.Max(p => p.Valor), 1.0) : 1.0;
+        var tituloEjeY = _tipoReporte == "Tickets" ? "Cantidad de sacos" : "% Seco promedio";
+        var tituloEjeX = "Fecha de registro";
+
+        <section class="row g-3 mb-4 no-print">
+            <div class="col-12 col-lg-7">
+                <div class="chart-card h-100 d-flex flex-column">
+                    <div class="chart-card-header d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <h2 class="h6 fw-bold mb-0">
+                                @(_tipoReporte == "Tickets" ? "Sacos Registrados por Fecha" : "% Seco Promedio por Fecha")
+                            </h2>
+                            <small class="chart-subtitle">
+                                @(_tipoReporte == "Tickets"
+                                    ? "Total de sacos por fecha; pasa el cursor sobre una barra para ver el detalle o haz clic para filtrar."
+                                    : "Promedio diario de % seco; pasa el cursor sobre una barra para ver el detalle o haz clic para filtrar.")
+                            </small>
+                        </div>
+                        <span class="small text-muted text-nowrap">Últimas @puntosFecha.Count fechas</span>
+                    </div>
+
+                    <div class="chart-card-body flex-grow-1 position-relative">
+                        @if (_puntoHover != null)
+                        {
+                            var leftPct = Math.Clamp(_puntoHover.PosicionPorcentaje, 16.0, 86.0);
+                            <div class="floating-chart-tooltip"
+                                 style="left: @Fmt(leftPct)%;">
+                                <div class="tooltip-title">@_puntoHover.Fecha.ToString("dd/MM/yyyy")</div>
+                                <div class="tooltip-metric">@_puntoHover.EtiquetaValor</div>
+                                <div class="tooltip-sub">@_puntoHover.Registros @(_puntoHover.Registros == 1 ? "registro" : "registros")</div>
+                            </div>
+                        }
+
+                        <svg viewBox="0 0 640 245"
+                             class="w-100 report-svg"
+                             role="img"
+                             aria-label="Gráfico interactivo por fecha con ejes y línea de tendencia"
+                             @onmouseleave="LimpiarHoverFecha">
+                            @{
+                                const double plotLeft = 72.0;
+                                const double plotRight = 615.0;
+                                const double plotTop = 22.0;
+                                const double plotBottom = 180.0;
+                                var plotWidth = plotRight - plotLeft;
+                                var plotHeight = plotBottom - plotTop;
+                                var slotWidth = puntosFecha.Count > 0 ? plotWidth / puntosFecha.Count : plotWidth;
+                                var barWidth = Math.Max(16.0, Math.Min(36.0, slotWidth * 0.52));
+
+                                var coordenadasPuntos = new List<(double X, double Y, PuntoFecha Punto, double PctX)>();
+                                for (int i = 0; i < puntosFecha.Count; i++)
+                                {
+                                    var p = puntosFecha[i];
+                                    var h = (p.Valor / maxFecha) * (plotHeight - 16.0);
+                                    var x = plotLeft + (i * slotWidth) + ((slotWidth - barWidth) / 2.0);
+                                    var y = plotBottom - h;
+                                    var cx = x + (barWidth / 2.0);
+                                    var pctX = ((cx - plotLeft) / plotWidth) * 100.0;
+                                    coordenadasPuntos.Add((cx, y, p, pctX));
+                                }
+
+                                var polylinePoints = string.Join(" ", coordenadasPuntos.Select(c => $"{Fmt(c.X)},{Fmt(c.Y)}"));
+                            }
+
+                            @* Líneas horizontales de guía y ticks del eje Y *@
+                            @for (int g = 0; g <= 4; g++)
+                            {
+                                var frac = g / 4.0;
+                                var gy = plotBottom - (frac * (plotHeight - 16.0));
+                                var valTick = maxFecha * frac;
+                                var textoTick = _tipoReporte == "Tickets"
+                                    ? valTick.ToString("0.#", CultureInfo.InvariantCulture)
+                                    : $"{valTick.ToString("0.0", CultureInfo.InvariantCulture)}%";
+
+                                <line x1="@Fmt(plotLeft)"
+                                      y1="@Fmt(gy)"
+                                      x2="@Fmt(plotRight)"
+                                      y2="@Fmt(gy)"
+                                      stroke="#e2e8f0"
+                                      stroke-width="1"
+                                      stroke-dasharray="@(g == 0 ? "none" : "3,3")" />
+                                <text x="@Fmt(plotLeft - 8)"
+                                      y="@Fmt(gy + 3.5)"
+                                      text-anchor="end"
+                                      font-size="10"
+                                      fill="#475569">
+                                    @textoTick
+                                </text>
+                            }
+
+                            @* Ejes X y Y *@
+                            <line x1="@Fmt(plotLeft)" y1="@Fmt(plotTop)" x2="@Fmt(plotLeft)" y2="@Fmt(plotBottom)" stroke="#94a3b8" stroke-width="1.5" />
+                            <line x1="@Fmt(plotLeft)" y1="@Fmt(plotBottom)" x2="@Fmt(plotRight)" y2="@Fmt(plotBottom)" stroke="#94a3b8" stroke-width="1.5" />
+
+                            @* Barras por fecha *@
+                            @for (int i = 0; i < coordenadasPuntos.Count; i++)
+                            {
+                                var item = coordenadasPuntos[i];
+                                var punto = item.Punto;
+                                var esHover = _puntoHover != null && punto.Fecha.Date == _puntoHover.Fecha.Date;
+                                var altura = Math.Max(plotBottom - item.Y, 3.0);
+                                var barX = item.X - (barWidth / 2.0);
+                                var barY = item.Y - (esHover ? 3.0 : 0.0);
+
+                                <g class="svg-bar-group @(esHover ? "is-hovered" : "")"
+                                   @onmouseover="() => EstablecerHoverFecha(punto, item.PctX)"
+                                   @onclick="() => FiltrarPorFechaDesdeGrafico(punto.Fecha)">
+                                    <rect x="@Fmt(barX)"
+                                          y="@Fmt(barY)"
+                                          width="@Fmt(barWidth)"
+                                          height="@Fmt(altura)"
+                                          rx="4"
+                                          fill="@(esHover ? "rgb(5, 39, 103)" : "rgba(15, 68, 158, 0.85)")" />
+                                    <text x="@Fmt(item.X)"
+                                          y="@Fmt(Math.Max(barY - 6, 12.0))"
+                                          text-anchor="middle"
+                                          font-size="10"
+                                          font-weight="@(esHover ? "700" : "600")"
+                                          fill="#06093D">
+                                        @punto.EtiquetaValor
+                                    </text>
+                                    <text x="@Fmt(item.X)"
+                                          y="@Fmt(plotBottom + 16)"
+                                          text-anchor="middle"
+                                          font-size="10"
+                                          font-weight="@(esHover ? "700" : "400")"
+                                          fill="@(esHover ? "#06093D" : "#475569")">
+                                        @punto.EtiquetaEje
+                                    </text>
+                                </g>
+                            }
+
+                            @* Línea de datos conectando los valores *@
+                            @if (coordenadasPuntos.Count > 1)
+                            {
+                                <polyline fill="none"
+                                          stroke="rgb(5, 39, 103)"
+                                          stroke-width="2.2"
+                                          points="@polylinePoints" />
+                            }
+
+                            @foreach (var item in coordenadasPuntos)
+                            {
+                                <circle cx="@Fmt(item.X)"
+                                        cy="@Fmt(item.Y)"
+                                        r="3.8"
+                                        fill="#ffffff"
+                                        stroke="rgb(5, 39, 103)"
+                                        stroke-width="2"
+                                        pointer-events="none" />
+                            }
+
+                            @* Etiqueta del eje Y *@
+                            <text x="16"
+                                  y="@Fmt(plotTop + (plotHeight / 2.0))"
+                                  text-anchor="middle"
+                                  font-size="11"
+                                  font-weight="700"
+                                  fill="#06093D"
+                                  transform="rotate(-90 16 @Fmt(plotTop + (plotHeight / 2.0)))">
+                                @tituloEjeY
+                            </text>
+
+                            @* Etiqueta del eje X *@
+                            <text x="@Fmt(plotLeft + (plotWidth / 2.0))"
+                                  y="232"
+                                  text-anchor="middle"
+                                  font-size="11"
+                                  font-weight="700"
+                                  fill="#06093D">
+                                @tituloEjeX
+                            </text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-5">
+                <div class="chart-card h-100 d-flex flex-column">
+                    <div class="chart-card-header d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <h2 class="h6 fw-bold mb-0">Distribución por Estado</h2>
+                            <small class="chart-subtitle">
+                                Pasa el cursor para ver el detalle del estado o haz clic para filtrar la tabla.
+                            </small>
+                        </div>
+                        <span class="small text-muted text-nowrap">@_filasFiltradas.Count total</span>
+                    </div>
+
+                    <div class="chart-card-body flex-grow-1 d-flex flex-column justify-content-center gap-2 position-relative">
+                        @if (_estadoHover != null)
+                        {
+                            var pctHover = _filasFiltradas.Count > 0
+                                ? (_estadoHover.Cantidad * 100.0) / _filasFiltradas.Count
+                                : 0.0;
+                            <div class="floating-status-tooltip">
+                                <span class="fw-bold">@_estadoHover.Estado</span>:
+                                @_estadoHover.Cantidad @(_estadoHover.Cantidad == 1 ? "registro" : "registros")
+                                (@pctHover.ToString("0.#")% del total filtrado)
+                            </div>
+                        }
+
+                        @foreach (var estado in puntosEstado)
+                        {
+                            var porcentaje = _filasFiltradas.Count > 0
+                                ? (estado.Cantidad * 100.0) / _filasFiltradas.Count
+                                : 0.0;
+                            var activo = string.Equals(_estadoSeleccionado, estado.Estado, StringComparison.OrdinalIgnoreCase);
+                            var hoverEstado = _estadoHover != null && string.Equals(_estadoHover.Estado, estado.Estado, StringComparison.OrdinalIgnoreCase);
+
+                            <button type="button"
+                                    class="status-interactive-row text-start @(activo ? "is-selected" : "") @(hoverEstado ? "is-hovered" : "")"
+                                    @onmouseover="() => _estadoHover = estado"
+                                    @onmouseleave="() => _estadoHover = null"
+                                    @onclick="() => AlternarFiltroEstado(estado.Estado)">
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span class="fw-semibold text-dark">
+                                        @estado.Estado
+                                        @if (activo)
+                                        {
+                                            <span class="badge ms-1 report-badge">Filtrado</span>
+                                        }
+                                    </span>
+                                    <span class="text-muted">@estado.Cantidad (@porcentaje.ToString("0.#")%)</span>
+                                </div>
+                                <div class="progress status-progress">
+                                    <div class="progress-bar status-bar"
+                                         role="progressbar"
+                                         style="width: @Fmt(porcentaje)%"
+                                         aria-valuenow="@estado.Cantidad"
+                                         aria-valuemin="0"
+                                         aria-valuemax="@_filasFiltradas.Count">
+                                    </div>
+                                </div>
+                            </button>
+                        }
+                    </div>
+                </div>
+            </div>
+        </section>
+    }
+
+    <section class="report-table-card">
+        <div class="report-table-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h2 class="h6 fw-bold mb-0">
+                    @(_tipoReporte == "Tickets" ? "Detalle de Tickets de Pesaje" : "Detalle de Pruebas de Laboratorio")
+                </h2>
+                <small class="text-muted print-only-meta">
+                    Generado el @DateTime.Now.ToString("dd/MM/yyyy HH:mm") — Registros: @_filasFiltradas.Count
+                </small>
+            </div>
+            <span class="badge report-badge">@_filasFiltradas.Count registros</span>
+        </div>
+
+        @if (_cargando)
+        {
+            <div class="p-4 text-center text-muted">Cargando información del reporte...</div>
+        }
+        else if (_filasFiltradas.Count == 0)
+        {
+            <div class="p-4 text-center text-muted">No hay registros que coincidan con los filtros seleccionados.</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Código / Ticket</th>
+                            <th>Fecha</th>
+                            <th>Referencia</th>
+                            <th>Detalle / Estado</th>
+                            <th class="text-end">Valor Principal</th>
+                            <th class="text-end">Valor Secundario</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var fila in _filasFiltradas)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@fila.Codigo</td>
+                                <td>@fila.Fecha.ToString("dd/MM/yyyy")</td>
+                                <td>@fila.Referencia</td>
+                                <td>@fila.Detalle</td>
+                                <td class="text-end fw-semibold">@fila.ValorPrincipal</td>
+                                <td class="text-end">@fila.ValorSecundario</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
+
+@code {
+    private string _tipoReporte = "Tickets";
+    private DateTime? _fechaDesde;
+    private DateTime? _fechaHasta;
+    private string _textoBusqueda = string.Empty;
+    private string? _estadoSeleccionado;
+    private PuntoFechaHover? _puntoHover;
+    private PuntoEstado? _estadoHover;
+    private string? _mensajeError;
+    private bool _cargando = true;
+
+    private List<FilaReporte> _todasLasFilas = new();
+    private List<FilaReporte> _filasFiltradas = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await CargarYFiltrarAsync();
+    }
+
+    private async Task CargarYFiltrarAsync()
+    {
+        _cargando = true;
+        _mensajeError = null;
+        _estadoSeleccionado = null;
+        _puntoHover = null;
+        _estadoHover = null;
+        _todasLasFilas.Clear();
+
+        try
+        {
+            if (_tipoReporte == "Tickets")
+            {
+                var res = await TicketsPesajeService.GetList(t => true);
+                if (!res.IsSuccess || res.Value is null)
+                {
+                    _mensajeError = !string.IsNullOrWhiteSpace(res.Error.Description)
+                        ? res.Error.Description
+                        : "No se pudieron cargar los tickets de pesaje.";
+                }
+                else
+                {
+                    _todasLasFilas = res.Value.Select(t => new FilaReporte(
+                        Codigo: !string.IsNullOrWhiteSpace(t.NumeroTicket) ? t.NumeroTicket : t.TicketPesajeId.ToString(),
+                        Fecha: t.FechaHora,
+                        Referencia: $"{t.Cliente?.Nombre ?? $"Cliente #{t.ClienteId}"} — Placa {t.Placa}",
+                        Detalle: $"{t.Variedad?.Nombre ?? $"Variedad #{t.VariedadId}"} ({t.Estado})",
+                        Estado: t.Estado,
+                        ValorNumericoPrincipal: t.CantidadSacos,
+                        ValorPrincipal: $"{t.CantidadSacos} sacos",
+                        ValorSecundario: $"Ticket #{t.TicketPesajeId}"
+                    )).ToList();
+                }
+            }
+            else
+            {
+                var res = await PruebasLaboratorioService.GetList(p => true);
+                if (!res.IsSuccess || res.Value is null)
+                {
+                    _mensajeError = !string.IsNullOrWhiteSpace(res.Error.Description)
+                        ? res.Error.Description
+                        : "No se pudieron cargar las pruebas de laboratorio.";
+                }
+                else
+                {
+                    _todasLasFilas = res.Value.Select(p => new FilaReporte(
+                        Codigo: $"LAB-{p.PruebaLaboratorioId}",
+                        Fecha: p.FechaHoraPrueba ?? p.CreatedAt,
+                        Referencia: p.TicketPesaje != null && !string.IsNullOrWhiteSpace(p.TicketPesaje.NumeroTicket)
+                            ? $"Ticket {p.TicketPesaje.NumeroTicket}"
+                            : $"Ticket #{p.TicketPesajeId}",
+                        Detalle: $"{p.Color} — {p.Estado}",
+                        Estado: p.Estado,
+                        ValorNumericoPrincipal: p.PorcentajeSeco,
+                        ValorPrincipal: $"{p.PorcentajeSeco:N2}% Seco",
+                        ValorSecundario: $"Entero: {p.Entero:N1}% / Rotura: {p.Rotura:N1}%"
+                    )).ToList();
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _mensajeError = $"Error al consultar el reporte: {ex.Message}";
+        }
+        finally
+        {
+            _cargando = false;
+            AplicarFiltros();
+        }
+    }
+
+    private void AplicarFiltros()
+    {
+        IEnumerable<FilaReporte> query = _todasLasFilas;
+
+        if (_fechaDesde.HasValue)
+            query = query.Where(f => f.Fecha.Date >= _fechaDesde.Value.Date);
+
+        if (_fechaHasta.HasValue)
+            query = query.Where(f => f.Fecha.Date <= _fechaHasta.Value.Date);
+
+        if (!string.IsNullOrWhiteSpace(_estadoSeleccionado))
+            query = query.Where(f => string.Equals(f.Estado, _estadoSeleccionado, StringComparison.OrdinalIgnoreCase));
+
+        if (!string.IsNullOrWhiteSpace(_textoBusqueda))
+        {
+            var term = _textoBusqueda.Trim().ToLowerInvariant();
+            query = query.Where(f =>
+                f.Codigo.ToLowerInvariant().Contains(term) ||
+                f.Referencia.ToLowerInvariant().Contains(term) ||
+                f.Detalle.ToLowerInvariant().Contains(term) ||
+                f.Estado.ToLowerInvariant().Contains(term) ||
+                f.ValorPrincipal.ToLowerInvariant().Contains(term) ||
+                f.ValorSecundario.ToLowerInvariant().Contains(term));
+        }
+
+        _filasFiltradas = query.OrderByDescending(f => f.Fecha).ToList();
+    }
+
+    private void LimpiarFiltros()
+    {
+        _fechaDesde = null;
+        _fechaHasta = null;
+        _estadoSeleccionado = null;
+        _puntoHover = null;
+        _estadoHover = null;
+        _textoBusqueda = string.Empty;
+        AplicarFiltros();
+    }
+
+    private void EstablecerHoverFecha(PuntoFecha punto, double pctX)
+    {
+        _puntoHover = new PuntoFechaHover(
+            Fecha: punto.Fecha,
+            EtiquetaValor: punto.EtiquetaValor,
+            Registros: punto.Registros,
+            PosicionPorcentaje: pctX
+        );
+    }
+
+    private void LimpiarHoverFecha()
+    {
+        _puntoHover = null;
+    }
+
+    private void FiltrarPorFechaDesdeGrafico(DateTime fecha)
+    {
+        _fechaDesde = fecha.Date;
+        _fechaHasta = fecha.Date;
+        _puntoHover = null;
+        AplicarFiltros();
+    }
+
+    private void AlternarFiltroEstado(string estado)
+    {
+        _estadoSeleccionado = string.Equals(_estadoSeleccionado, estado, StringComparison.OrdinalIgnoreCase)
+            ? null
+            : estado;
+        AplicarFiltros();
+    }
+
+    private List<PuntoFecha> ObtenerPuntosPorFecha()
+    {
+        var grupos = _filasFiltradas
+            .GroupBy(f => f.Fecha.Date)
+            .OrderBy(g => g.Key)
+            .TakeLast(8)
+            .ToList();
+
+        return grupos.Select(g =>
+        {
+            if (_tipoReporte == "Tickets")
+            {
+                var totalSacos = g.Sum(x => x.ValorNumericoPrincipal);
+                return new PuntoFecha(
+                    Fecha: g.Key,
+                    EtiquetaEje: g.Key.ToString("dd/MM"),
+                    EtiquetaValor: $"{totalSacos.ToString("0.#", CultureInfo.InvariantCulture)} sacos",
+                    Valor: totalSacos,
+                    Registros: g.Count()
+                );
+            }
+            else
+            {
+                var promedioSeco = g.Average(x => x.ValorNumericoPrincipal);
+                return new PuntoFecha(
+                    Fecha: g.Key,
+                    EtiquetaEje: g.Key.ToString("dd/MM"),
+                    EtiquetaValor: $"{promedioSeco.ToString("0.0", CultureInfo.InvariantCulture)}%",
+                    Valor: promedioSeco,
+                    Registros: g.Count()
+                );
+            }
+        }).ToList();
+    }
+
+    private List<PuntoEstado> ObtenerPuntosPorEstado()
+    {
+        return _filasFiltradas
+            .GroupBy(f => string.IsNullOrWhiteSpace(f.Estado) ? "Sin estado" : f.Estado.Trim())
+            .Select(g => new PuntoEstado(g.Key, g.Count()))
+            .OrderByDescending(x => x.Cantidad)
+            .ToList();
+    }
+
+    private static string Fmt(double value) => value.ToString("0.##", CultureInfo.InvariantCulture);
+
+    private async Task ExportarExcelAsync()
+    {
+        if (_filasFiltradas.Count == 0)
+            return;
+
+        try
+        {
+            using var wb = new XLWorkbook();
+            var tituloHoja = _tipoReporte == "Tickets" ? "Tickets de Pesaje" : "Pruebas Laboratorio";
+            var ws = wb.Worksheets.Add(tituloHoja);
+
+            ws.Cell(1, 1).Value = _tipoReporte == "Tickets"
+                ? "REPORTE DE TICKETS DE PESAJE — ARROCERA"
+                : "REPORTE DE PRUEBAS DE LABORATORIO — ARROCERA";
+            ws.Range(1, 1, 1, 6).Merge();
+            ws.Cell(1, 1).Style.Font.Bold = true;
+            ws.Cell(1, 1).Style.Font.FontSize = 14;
+            ws.Cell(1, 1).Style.Font.FontColor = XLColor.White;
+            ws.Cell(1, 1).Style.Fill.BackgroundColor = XLColor.FromArgb(5, 39, 103);
+            ws.Cell(1, 1).Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+            ws.Row(1).Height = 28;
+
+            ws.Cell(2, 1).Value = $"Generado: {DateTime.Now:dd/MM/yyyy HH:mm} | Registros: {_filasFiltradas.Count}";
+            ws.Range(2, 1, 2, 6).Merge();
+            ws.Cell(2, 1).Style.Font.Italic = true;
+            ws.Cell(2, 1).Style.Font.FontSize = 10;
+            ws.Cell(2, 1).Style.Font.FontColor = XLColor.FromArgb(71, 85, 105);
+            ws.Cell(2, 1).Style.Fill.BackgroundColor = XLColor.FromArgb(238, 241, 246);
+            ws.Row(2).Height = 20;
+
+            const int filaEncabezado = 4;
+            string[] encabezados =
+            [
+                "Código / Ticket",
+                "Fecha",
+                "Referencia",
+                "Detalle / Estado",
+                "Valor Principal",
+                "Valor Secundario"
+            ];
+
+            for (int col = 0; col < encabezados.Length; col++)
+            {
+                var celda = ws.Cell(filaEncabezado, col + 1);
+                celda.Value = encabezados[col];
+                celda.Style.Font.Bold = true;
+                celda.Style.Font.FontColor = XLColor.White;
+                celda.Style.Fill.BackgroundColor = XLColor.FromArgb(15, 68, 158);
+                celda.Style.Alignment.Horizontal = col >= 4
+                    ? XLAlignmentHorizontalValues.Right
+                    : XLAlignmentHorizontalValues.Left;
+                celda.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                celda.Style.Border.OutsideBorderColor = XLColor.FromArgb(5, 39, 103);
+            }
+            ws.Row(filaEncabezado).Height = 24;
+
+            int filaActual = filaEncabezado + 1;
+            foreach (var fila in _filasFiltradas)
+            {
+                ws.Cell(filaActual, 1).Value = fila.Codigo;
+                ws.Cell(filaActual, 2).Value = fila.Fecha;
+                ws.Cell(filaActual, 2).Style.DateFormat.Format = "dd/MM/yyyy";
+                ws.Cell(filaActual, 3).Value = fila.Referencia;
+                ws.Cell(filaActual, 4).Value = fila.Detalle;
+                ws.Cell(filaActual, 5).Value = fila.ValorPrincipal;
+                ws.Cell(filaActual, 6).Value = fila.ValorSecundario;
+
+                var rangoFila = ws.Range(filaActual, 1, filaActual, 6);
+                if (filaActual % 2 == 1)
+                {
+                    rangoFila.Style.Fill.BackgroundColor = XLColor.FromArgb(247, 248, 251);
+                }
+
+                rangoFila.Style.Border.OutsideBorder = XLBorderStyleValues.Thin;
+                rangoFila.Style.Border.InsideBorder = XLBorderStyleValues.Thin;
+                rangoFila.Style.Border.OutsideBorderColor = XLColor.FromArgb(203, 213, 225);
+                rangoFila.Style.Border.InsideBorderColor = XLColor.FromArgb(226, 232, 240);
+
+                ws.Cell(filaActual, 5).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+                ws.Cell(filaActual, 5).Style.Font.Bold = true;
+                ws.Cell(filaActual, 6).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Right;
+
+                filaActual++;
+            }
+
+            ws.Columns().AdjustToContents();
+            foreach (var col in ws.Columns())
+            {
+                col.Width = Math.Min(col.Width + 4, 48);
+            }
+
+            using var stream = new MemoryStream();
+            wb.SaveAs(stream);
+            var base64 = Convert.ToBase64String(stream.ToArray());
+            var nombreArchivo = $"Reporte_{_tipoReporte}_{DateTime.Now:yyyyMMdd_HHmm}.xlsx";
+
+            await JS.InvokeVoidAsync(
+                "blazorDownloadFile",
+                nombreArchivo,
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                base64);
+        }
+        catch (Exception ex)
+        {
+            _mensajeError = $"No se pudo generar el archivo Excel: {ex.Message}";
+        }
+    }
+
+    private async Task ImprimirReporteAsync()
+    {
+        try
+        {
+            await JS.InvokeVoidAsync("window.print");
+        }
+        catch (Exception ex)
+        {
+            _mensajeError = $"No se pudo abrir la ventana de impresión: {ex.Message}";
+        }
+    }
+
+    private sealed record FilaReporte(
+        string Codigo,
+        DateTime Fecha,
+        string Referencia,
+        string Detalle,
+        string Estado,
+        double ValorNumericoPrincipal,
+        string ValorPrincipal,
+        string ValorSecundario
+    );
+
+    private sealed record PuntoFecha(
+        DateTime Fecha,
+        string EtiquetaEje,
+        string EtiquetaValor,
+        double Valor,
+        int Registros
+    );
+
+    private sealed record PuntoFechaHover(
+        DateTime Fecha,
+        string EtiquetaValor,
+        int Registros,
+        double PosicionPorcentaje
+    );
+
+    private sealed record PuntoEstado(
+        string Estado,
+        int Cantidad
+    );
+}
