@@ -51,6 +51,14 @@ builder.Services.AddBlazorBootstrap();
 
 var app = builder.Build();
 
+app.Use((context, next) =>
+{
+    _ = context.Connection.LocalIpAddress;
+    _ = context.Connection.RemoteIpAddress;
+
+    return next(context);
+});
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
