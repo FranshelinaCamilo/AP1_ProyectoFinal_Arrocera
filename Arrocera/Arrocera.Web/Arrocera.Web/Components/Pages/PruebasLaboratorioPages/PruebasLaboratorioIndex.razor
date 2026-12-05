@@ -91,8 +91,8 @@
                         <PropertyColumn Property="@(p => p.Analista != null && !string.IsNullOrWhiteSpace(p.Analista.NombreCompleto) ? p.Analista.NombreCompleto : (p.Analista != null ? p.Analista.Email : "—"))" Title="Analista" Sortable="true" Align="Align.Left" />
                         <PropertyColumn Property="@(p => p.PesoSeco)" Title="Peso Seco" Sortable="true" Format="N2" Align="Align.Left" />
                         <PropertyColumn Property="@(p => p.PorcentajeSeco)" Title="% Seco" Sortable="true" Format="N2" Align="Align.Left" />
-                        <TemplateColumn Title="Fecha Prueba" Sortable="true" SortBy="@(GridSort<PruebasLaboratorio>.ByDescending(p => p.FechaHoraPrueba))">
-                            @(context.FechaHoraPrueba.HasValue ? context.FechaHoraPrueba.Value.ToLocalTime().ToString("dd/MM/yyyy HH:mm") : "—")
+                        <TemplateColumn Title="Fecha" Sortable="true" SortBy="@(GridSort<PruebasLaboratorio>.ByDescending(p => p.FechaHoraPrueba))">
+                            @(context.FechaHoraPrueba.HasValue ? context.FechaHoraPrueba.Value.ToLocalTime().ToString("dd/MM/yyyy") : "—")
                         </TemplateColumn>
                         <TemplateColumn Title="Estado" Sortable="true" SortBy="@(GridSort<PruebasLaboratorio>.ByAscending(p => p.Estado))">
                             <span class="badge-estado @GetBadgeClass(context.Estado)">@context.Estado</span>

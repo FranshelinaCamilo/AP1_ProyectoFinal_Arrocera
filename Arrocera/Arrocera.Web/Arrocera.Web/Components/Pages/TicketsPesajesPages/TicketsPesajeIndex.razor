@@ -64,7 +64,7 @@
                         <PropertyColumn Property="@(t => t.Variedad != null ? t.Variedad.Nombre : "—")" Title="Variedad" Sortable="true" />
                         <PropertyColumn Property="@(t => t.Placa)" Title="Placa" Sortable="true" />
                         <PropertyColumn Property="@(t => t.CantidadSacos)" Title="Sacos" Sortable="true" />
-                        <PropertyColumn Property="@(t => t.FechaHora.ToLocalTime().ToString("dd/MM/yyyy HH:mm"))" Title="Fecha y Hora" Sortable="true" />
+                        <PropertyColumn Property="@(t => t.FechaHora.ToLocalTime().ToString("dd/MM/yyyy"))" Title="Fecha" Sortable="true" />
                         <TemplateColumn Title="Estado" Sortable="true" SortBy="@(GridSort<TicketsPesaje>.ByAscending(t => t.Estado))">
                             <span class="badge-estado @GetBadgeClass(context.Estado)">@context.Estado</span>
                         </TemplateColumn>
