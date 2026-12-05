@@ -96,3 +96,39 @@ main {
         right: 0.75rem;
         top: 0.5rem;
     }
+
+#modalCerrarSesion .btn-cancel-logout {
+    color: #334155;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    font-weight: 500;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+    #modalCerrarSesion .btn-cancel-logout:hover,
+    #modalCerrarSesion .btn-cancel-logout:focus-visible {
+        color: #0f172a;
+        background-color: #f1f5f9;
+        border-color: #94a3b8;
+    }
+
+#modalCerrarSesion .btn-logout-confirm {
+    color: #ffffff;
+    background-color: rgb(5, 39, 103);
+    border: 1px solid rgb(5, 39, 103);
+    font-weight: 500;
+    transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+    #modalCerrarSesion .btn-logout-confirm:hover,
+    #modalCerrarSesion .btn-logout-confirm:focus-visible {
+        color: #ffffff;
+        background-color: rgb(3, 25, 68);
+        border-color: rgb(3, 25, 68);
+    }
+
+    #modalCerrarSesion .btn-logout-confirm:active {
+        color: #ffffff;
+        background-color: rgb(2, 18, 50);
+        border-color: rgb(2, 18, 50);
+    }
