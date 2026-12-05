@@ -1,9 +1,195 @@
 ﻿@page "/Home"
-@inject NavigationManager Navigation
+@rendermode InteractiveServer
+@inject NavigationManager Nav
+
+<PageTitle>Inicio — Gestión Arrocera</PageTitle>
+
+<div class="home-dashboard">
+    <section class="home-hero d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+        <div>
+            <span class="home-eyebrow">Panel Operativo</span>
+            <h1 class="home-title mb-1">Control de Recepción, Pesaje y Calidad</h1>
+            <p class="home-subtitle mb-0">
+                @DateTime.Now.ToString("dddd, dd 'de' MMMM 'de' yyyy", new System.Globalization.CultureInfo("es-DO"))
+            </p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a href="/TicketsPesaje" class="btn btn-brand-primary px-3">
+                <i class="bi bi-scale me-1" aria-hidden="true"></i> Tickets de Pesaje
+            </a>
+            <a href="/PruebasLaboratorio" class="btn btn-brand-outline px-3">
+                <i class="bi bi-eyedropper me-1" aria-hidden="true"></i> Laboratorio
+            </a>
+        </div>
+    </section>
+
+    <section class="row g-3 mb-4" aria-label="Indicadores principales">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="kpi-label">Tickets de Pesaje</span>
+                        <div class="kpi-value">@_totalTickets</div>
+                    </div>
+                    <span class="kpi-icon kpi-icon-navy">
+                        <i class="bi bi-truck" aria-hidden="true"></i>
+                    </span>
+                </div>
+                <div class="kpi-footer">Entradas y pesajes registrados</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="kpi-label">Pruebas de Laboratorio</span>
+                        <div class="kpi-value">@_totalPruebas</div>
+                    </div>
+                    <span class="kpi-icon kpi-icon-plum">
+                        <i class="bi bi-clipboard2-pulse" aria-hidden="true"></i>
+                    </span>
+                </div>
+                <div class="kpi-footer">Evaluaciones de calidad y humedad</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="kpi-label">Variedades de Arroz</span>
+                        <div class="kpi-value">@_totalVariedades</div>
+                    </div>
+                    <span class="kpi-icon kpi-icon-navy">
+                        <i class="bi bi-flower1" aria-hidden="true"></i>
+                    </span>
+                </div>
+                <div class="kpi-footer">@_totalCategorias categorías configuradas</div>
+            </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="kpi-card h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <span class="kpi-label">Clientes</span>
+                        <div class="kpi-value">@_totalClientes</div>
+                    </div>
+                    <span class="kpi-icon kpi-icon-plum">
+                        <i class="bi bi-people" aria-hidden="true"></i>
+                    </span>
+                </div>
+                <div class="kpi-footer">@_totalObservaciones observaciones registradas</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="row g-4">
+        <div class="col-12 col-lg-8">
+            <div class="panel-card h-100">
+                <div class="panel-header d-flex justify-content-between align-items-center">
+                    <h2 class="panel-title mb-0">Accesos Operativos</h2>
+                    <a href="/Reportes" class="panel-link">
+                        Ir a reportes <i class="bi bi-arrow-right" aria-hidden="true"></i>
+                    </a>
+                </div>
+                <div class="panel-body">
+                    <p class="text-secondary mb-3">
+                        Gestiona el pesaje de materia prima, revisa resultados de laboratorio y administra clientes, variedades y observaciones.
+                    </p>
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6">
+                            <div class="shortcut-box" @onclick='() => Nav.NavigateTo("/TicketsPesaje/Crear")'>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="shortcut-badge"><i class="bi bi-plus-lg" aria-hidden="true"></i></span>
+                                    <div>
+                                        <div class="shortcut-title">Nuevo Ticket de Pesaje</div>
+                                        <div class="shortcut-desc">Registrar peso bruto, tara y neto</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-6">
+                            <div class="shortcut-box" @onclick='() => Nav.NavigateTo("PruebasLaboratorio/Crear")'>
+                                <div class="d-flex align-items-center gap-3">
+                                    <span class="shortcut-badge shortcut-badge-alt"><i class="bi bi-clipboard2-pulse-fill" aria-hidden="true"></i></span>
+                                    <div>
+                                        <div class="shortcut-title">Nueva Prueba de Laboratorio</div>
+                                        <div class="shortcut-desc">Registrar análisis de calidad del lote</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-12 col-lg-4">
+            <div class="panel-card h-100">
+                <div class="panel-header">
+                    <h2 class="panel-title mb-0">Módulos Activos</h2>
+                </div>
+                <div class="panel-body d-flex flex-column gap-3">
+                    <div class="status-row">
+                        <span class="status-label">Pesaje y Calidad</span>
+                        <span class="status-value">Tickets y Laboratorio</span>
+                    </div>
+                    <div class="status-row">
+                        <span class="status-label">Catálogo</span>
+                        <span class="status-value">Variedades y Categorías</span>
+                    </div>
+                    <div class="status-row">
+                        <span class="status-label">Administración</span>
+                        <span class="status-value">Clientes, Usuarios y Notas</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
 
 @code {
-    protected override void OnInitialized()
+    [Inject] private VariedadesService VariedadesService { get; set; } = default!;
+    [Inject] private CategoriasArrozService CategoriasArrozService { get; set; } = default!;
+    [Inject] private TicketsPesajeService TicketsPesajeService { get; set; } = default!;
+    [Inject] private PruebasLaboratorioService PruebasLaboratorioService { get; set; } = default!;
+    [Inject] private ClientesService ClientesService { get; set; } = default!;
+    [Inject] private ObservacionesService ObservacionesService { get; set; } = default!;
+
+    private int _totalTickets;
+    private int _totalPruebas;
+    private int _totalVariedades;
+    private int _totalCategorias;
+    private int _totalClientes;
+    private int _totalObservaciones;
+
+    protected override async Task OnInitializedAsync()
     {
-        Navigation.NavigateTo("/PruebasLaboratorio", replace: true);
+        var ticketsRes = await TicketsPesajeService.GetList(t => true);
+        if (ticketsRes.IsSuccess && ticketsRes.Value is not null)
+            _totalTickets = ticketsRes.Value.Count;
+
+        var pruebasRes = await PruebasLaboratorioService.GetList(p => true);
+        if (pruebasRes.IsSuccess && pruebasRes.Value is not null)
+            _totalPruebas = pruebasRes.Value.Count;
+
+        var variedadesRes = await VariedadesService.GetList(v => true);
+        if (variedadesRes.IsSuccess && variedadesRes.Value is not null)
+            _totalVariedades = variedadesRes.Value.Count;
+
+        var categoriasRes = await CategoriasArrozService.GetList(c => true);
+        if (categoriasRes.IsSuccess && categoriasRes.Value is not null)
+            _totalCategorias = categoriasRes.Value.Count;
+
+        var clientesRes = await ClientesService.GetList(cl => true);
+        if (clientesRes.IsSuccess && clientesRes.Value is not null)
+            _totalClientes = clientesRes.Value.Count;
+
+        var observacionesRes = await ObservacionesService.GetList(o => true);
+        if (observacionesRes.IsSuccess && observacionesRes.Value is not null)
+            _totalObservaciones = observacionesRes.Value.Count;
     }
 }

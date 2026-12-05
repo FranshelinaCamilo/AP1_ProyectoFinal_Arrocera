@@ -1,0 +1,208 @@
+﻿.home-dashboard {
+    --brand-navy: rgb(5, 39, 103);
+    --brand-navy-dark: rgb(3, 25, 68);
+    --brand-blue-mid: rgb(15, 68, 158);
+    --brand-blue-soft: rgba(5, 39, 103, 0.08);
+    --surface-card: #ffffff;
+    --surface-subtle: #f8fafc;
+    --border-subtle: #e2e8f0;
+    --text-main: #0f172a;
+    --text-muted: #64748b;
+    padding-top: 0.5rem;
+    padding-bottom: 1.5rem;
+}
+
+.home-eyebrow {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--brand-navy);
+    margin-bottom: 0.25rem;
+}
+
+.home-title {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.home-subtitle {
+    font-size: 0.925rem;
+    color: var(--text-muted);
+}
+
+.btn-brand-primary {
+    background-color: var(--brand-navy);
+    border-color: var(--brand-navy);
+    color: #ffffff;
+    font-weight: 500;
+}
+
+    .btn-brand-primary:hover,
+    .btn-brand-primary:focus-visible {
+        background-color: var(--brand-navy-dark);
+        border-color: var(--brand-navy-dark);
+        color: #ffffff;
+    }
+
+.btn-brand-outline {
+    background-color: var(--surface-card);
+    border-color: #cbd5e1;
+    color: var(--brand-navy);
+    font-weight: 500;
+}
+
+    .btn-brand-outline:hover,
+    .btn-brand-outline:focus-visible {
+        background-color: #f1f5f9;
+        border-color: var(--brand-navy);
+        color: var(--brand-navy-dark);
+    }
+
+.kpi-card,
+.panel-card {
+    background-color: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.kpi-card {
+    padding: 1.15rem 1.25rem;
+    border-top: 3px solid var(--brand-navy);
+}
+
+.kpi-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+}
+
+.kpi-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.2;
+}
+
+.kpi-footer {
+    margin-top: 0.75rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid #f1f5f9;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.kpi-icon {
+    width: 2.35rem;
+    height: 2.35rem;
+    border-radius: 0.6rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+    flex-shrink: 0;
+}
+
+.kpi-icon-navy,
+.kpi-icon-plum {
+    background-color: var(--brand-blue-soft);
+    color: var(--brand-navy);
+}
+
+.panel-header {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.panel-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.panel-link {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--brand-navy);
+    text-decoration: none;
+}
+
+    .panel-link:hover {
+        color: var(--brand-blue-mid);
+        text-decoration: underline;
+    }
+
+.panel-body {
+    padding: 1.25rem;
+}
+
+.shortcut-box {
+    border: 1px solid var(--border-subtle);
+    border-radius: 0.65rem;
+    padding: 0.95rem 1rem;
+    background-color: var(--surface-subtle);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+    .shortcut-box:hover {
+        background-color: #ffffff;
+        border-color: var(--brand-navy);
+        transform: translateY(-1px);
+    }
+
+.shortcut-badge {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.5rem;
+    background-color: var(--brand-navy);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.shortcut-badge-alt {
+    background-color: var(--brand-blue-mid);
+    color: #ffffff;
+}
+
+.shortcut-title {
+    font-size: 0.925rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.shortcut-desc {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.875rem;
+}
+
+    .status-row:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+.status-label {
+    color: var(--text-muted);
+}
+
+.status-value {
+    font-weight: 600;
+    color: var(--text-main);
+}
