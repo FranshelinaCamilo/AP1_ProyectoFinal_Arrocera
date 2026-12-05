@@ -25,6 +25,13 @@
 <div class="nav-scrollable arrocera-sidebar" onclick="const t = document.querySelector('.navbar-toggler'); if (t instanceof HTMLElement) t.click();">
     <nav class="nav flex-column pt-2">
         <div class="nav-item px-3">
+            <NavLink class="nav-link" href="Home" Match="NavLinkMatch.All">
+                <i class="bi bi-house-door-fill nav-icon" aria-hidden="true"></i>
+                <span>Home</span>
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
             <NavLink class="nav-link" href="Clientes">
                 <i class="bi bi-person-lines-fill nav-icon" aria-hidden="true"></i>
                 <span>Clientes</span>
@@ -74,6 +81,13 @@
             <NavLink class="nav-link" href="PruebasLaboratorio">
                 <i class="bi bi-clipboard2-pulse-fill nav-icon" aria-hidden="true"></i>
                 <span>Pruebas de Laboratorio</span>
+            </NavLink>
+        </div>
+
+        <div class="nav-item px-3">
+            <NavLink class="nav-link" href="Reportes">
+                <i class="bi bi-bar-chart-line-fill nav-icon" aria-hidden="true"></i>
+                <span>Reportes</span>
             </NavLink>
         </div>
 
