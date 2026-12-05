@@ -124,7 +124,7 @@
 }
 
 .report-svg {
-    max-height: 210px;
+    max-height: 245px;
     display: block;
     overflow: visible;
 }
@@ -137,7 +137,7 @@
     .svg-bar-group.is-hovered rect {
         filter: drop-shadow(0 6px 10px rgba(5, 39, 103, 0.28));
         stroke: #ffffff;
-        stroke-width: 1.5;
+        stroke-width: 2px;
     }
 
 .floating-chart-tooltip {
@@ -249,9 +249,4 @@
         border: none;
         box-shadow: none;
     }
-}
-.report-svg {
-    max-height: 245px;
-    display: block;
-    overflow: visible;
 }
