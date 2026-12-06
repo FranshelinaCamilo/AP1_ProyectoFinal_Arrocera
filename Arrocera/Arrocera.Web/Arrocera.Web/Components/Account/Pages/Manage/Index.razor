@@ -1,11 +1,11 @@
-Ôªø@page "/Account/Manage"
+@page "/Account/Manage"
 @layout MainLayout
 
 @using System.ComponentModel.DataAnnotations
 @using System.Security.Claims
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.AspNetCore.Hosting
-@using Arrocera.Web.Data
+@using Arrocera.Data.Data
 @using Arrocera.Web.Components.Layout
 
 @attribute [Authorize(Roles = "Administrador, Analista")]
@@ -274,7 +274,7 @@
             var setPhoneResult = await UserManager.SetPhoneNumberAsync(user, Input.PhoneNumber);
             if (!setPhoneResult.Succeeded)
             {
-                RedirectManager.RedirectToCurrentPageWithStatus("Error: No se pudo actualizar el tel√©fono.", HttpContext);
+                RedirectManager.RedirectToCurrentPageWithStatus("Error: No se pudo actualizar el telÈfono.", HttpContext);
                 return;
             }
             hasChanges = true;
@@ -368,7 +368,7 @@
         var ext = Path.GetExtension(file.FileName);
         if (string.IsNullOrWhiteSpace(ext) || !AllowedExtensions.Contains(ext))
         {
-            return "Solo se permiten im√°genes JPG, PNG o WEBP.";
+            return "Solo se permiten im·genes JPG, PNG o WEBP.";
         }
 
         var webRoot = Environment.WebRootPath;
@@ -426,8 +426,8 @@
         [Display(Name = "Cargo / Rol")]
         public string? Cargo { get; set; }
 
-        [Phone(ErrorMessage = "Ingresa un n√∫mero de tel√©fono v√°lido.")]
-        [Display(Name = "Tel√©fono")]
+        [Phone(ErrorMessage = "Ingresa un n˙mero de telÈfono v·lido.")]
+        [Display(Name = "TelÈfono")]
         public string? PhoneNumber { get; set; }
     }
 }

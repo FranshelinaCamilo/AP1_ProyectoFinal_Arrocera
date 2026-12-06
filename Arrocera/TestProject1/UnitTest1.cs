@@ -1,6 +1,6 @@
-﻿using Arrocera.Web.Data;
-using Arrocera.Web.Models;
-using Arrocera.Web.Services;
+﻿using Arrocera.Data.Data;
+using Arrocera.Data.Models;
+using Arrocera.Services.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace TestProject1;

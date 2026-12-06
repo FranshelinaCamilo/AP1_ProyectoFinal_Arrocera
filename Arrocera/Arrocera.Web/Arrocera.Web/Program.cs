@@ -1,7 +1,7 @@
 using Arrocera.Web.Components;
 using Arrocera.Web.Components.Account;
-using Arrocera.Web.Data;
-using Arrocera.Web.Services;
+using Arrocera.Data.Data;
+using Arrocera.Services.Services;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

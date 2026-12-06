@@ -1,22 +1,22 @@
-ï»¿@page "/Reportes"
+@page "/Reportes"
 @rendermode InteractiveServer
 @using System.Globalization
 @using Microsoft.JSInterop
-@using Arrocera.Web.Services
+@using Arrocera.Services.Services
 @using ClosedXML.Excel
 
 @inject TicketsPesajeService TicketsPesajeService
 @inject PruebasLaboratorioService PruebasLaboratorioService
 @inject IJSRuntime JS
 
-<PageTitle>Reportes â€” GestiÃ³n Arrocera</PageTitle>
+<PageTitle>Reportes — Gestión Arrocera</PageTitle>
 
 <div class="reportes-page">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 no-print">
         <div>
-            <span class="reportes-eyebrow">AnÃ¡lisis y ExportaciÃ³n</span>
+            <span class="reportes-eyebrow">Análisis y Exportación</span>
             <h1 class="reportes-title mb-1">Reportes Operativos</h1>
-            <p class="reportes-subtitle mb-0">Filtra registros de pesaje o laboratorio y expÃ³rtalos a Excel o PDF.</p>
+            <p class="reportes-subtitle mb-0">Filtra registros de pesaje o laboratorio y expórtalos a Excel o PDF.</p>
         </div>
 
         <div class="d-flex flex-wrap gap-2">
@@ -88,7 +88,7 @@
                                     : "Promedio diario de % seco; pasa el cursor sobre una barra para ver el detalle o haz clic para filtrar.")
                             </small>
                         </div>
-                        <span class="small text-muted text-nowrap">Ãšltimas @puntosFecha.Count fechas</span>
+                        <span class="small text-muted text-nowrap">Últimas @puntosFecha.Count fechas</span>
                     </div>
 
                     <div class="chart-card-body flex-grow-1 position-relative">
@@ -106,7 +106,7 @@
                         <svg viewBox="0 0 640 245"
                              class="w-100 report-svg"
                              role="img"
-                             aria-label="GrÃ¡fico interactivo por fecha con ejes y lÃ­nea de tendencia"
+                             aria-label="Gráfico interactivo por fecha con ejes y línea de tendencia"
                              @onmouseleave="LimpiarHoverFecha">
                             @{
                                 const double plotLeft = 72.0;
@@ -135,7 +135,7 @@
                                 var polylinePoints = string.Join(" ", coordenadasPuntos.Select(c => $"{Fmt(c.X)},{Fmt(c.Y)}"));
                             }
 
-                            @* LÃ­neas horizontales de guÃ­a y ticks del eje Y *@
+                            @* Líneas horizontales de guía y ticks del eje Y *@
                             @for (int g = 0; g <= 4; g++)
                             {
                                 var frac = g / 4.0;
@@ -203,7 +203,7 @@
                                 </g>
                             }
 
-                            @* LÃ­nea de datos conectando los valores *@
+                            @* Línea de datos conectando los valores *@
                             @if (coordenadasPuntos.Count > 1)
                             {
                                 <polyline fill="none"
@@ -253,7 +253,7 @@
                 <div class="chart-card h-100 d-flex flex-column">
                     <div class="chart-card-header d-flex justify-content-between align-items-start gap-2">
                         <div>
-                            <h2 class="h6 fw-bold mb-0">DistribuciÃ³n por Estado</h2>
+                            <h2 class="h6 fw-bold mb-0">Distribución por Estado</h2>
                             <small class="chart-subtitle">
                                 Pasa el cursor para ver el detalle del estado o haz clic para filtrar la tabla.
                             </small>
@@ -321,7 +321,7 @@
                     @(_tipoReporte == "Tickets" ? "Detalle de Tickets de Pesaje" : "Detalle de Pruebas de Laboratorio")
                 </h2>
                 <small class="text-muted print-only-meta">
-                    Generado el @DateTime.Now.ToString("dd/MM/yyyy HH:mm") â€” Registros: @_filasFiltradas.Count
+                    Generado el @DateTime.Now.ToString("dd/MM/yyyy HH:mm") — Registros: @_filasFiltradas.Count
                 </small>
             </div>
             <span class="badge report-badge">@_filasFiltradas.Count registros</span>
@@ -329,7 +329,7 @@
 
         @if (_cargando)
         {
-            <div class="p-4 text-center text-muted">Cargando informaciÃ³n del reporte...</div>
+            <div class="p-4 text-center text-muted">Cargando información del reporte...</div>
         }
         else if (_filasFiltradas.Count == 0)
         {
@@ -341,7 +341,7 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead>
                         <tr>
-                            <th>CÃ³digo / Ticket</th>
+                            <th>Código / Ticket</th>
                             <th>Fecha</th>
                             <th>Referencia</th>
                             <th>Detalle / Estado</th>
@@ -412,7 +412,7 @@
                     _todasLasFilas = res.Value.Select(t => new FilaReporte(
                         Codigo: !string.IsNullOrWhiteSpace(t.NumeroTicket) ? t.NumeroTicket : t.TicketPesajeId.ToString(),
                         Fecha: t.FechaHora,
-                        Referencia: $"{t.Cliente?.Nombre ?? $"Cliente #{t.ClienteId}"} â€” Placa {t.Placa}",
+                        Referencia: $"{t.Cliente?.Nombre ?? $"Cliente #{t.ClienteId}"} — Placa {t.Placa}",
                         Detalle: $"{t.Variedad?.Nombre ?? $"Variedad #{t.VariedadId}"} ({t.Estado})",
                         Estado: t.Estado,
                         ValorNumericoPrincipal: t.CantidadSacos,
@@ -438,7 +438,7 @@
                         Referencia: p.TicketPesaje != null && !string.IsNullOrWhiteSpace(p.TicketPesaje.NumeroTicket)
                             ? $"Ticket {p.TicketPesaje.NumeroTicket}"
                             : $"Ticket #{p.TicketPesajeId}",
-                        Detalle: $"{p.Color} â€” {p.Estado}",
+                        Detalle: $"{p.Color} — {p.Estado}",
                         Estado: p.Estado,
                         ValorNumericoPrincipal: p.PorcentajeSeco,
                         ValorPrincipal: $"{p.PorcentajeSeco:N2}% Seco",
@@ -586,8 +586,8 @@
             var ws = wb.Worksheets.Add(tituloHoja);
 
             ws.Cell(1, 1).Value = _tipoReporte == "Tickets"
-                ? "REPORTE DE TICKETS DE PESAJE â€” ARROCERA"
-                : "REPORTE DE PRUEBAS DE LABORATORIO â€” ARROCERA";
+                ? "REPORTE DE TICKETS DE PESAJE — ARROCERA"
+                : "REPORTE DE PRUEBAS DE LABORATORIO — ARROCERA";
             ws.Range(1, 1, 1, 6).Merge();
             ws.Cell(1, 1).Style.Font.Bold = true;
             ws.Cell(1, 1).Style.Font.FontSize = 14;
@@ -607,7 +607,7 @@
             const int filaEncabezado = 4;
             string[] encabezados =
             [
-                "CÃ³digo / Ticket",
+                "Código / Ticket",
                 "Fecha",
                 "Referencia",
                 "Detalle / Estado",
@@ -690,7 +690,7 @@
         }
         catch (Exception ex)
         {
-            _mensajeError = $"No se pudo abrir la ventana de impresiÃ³n: {ex.Message}";
+            _mensajeError = $"No se pudo abrir la ventana de impresión: {ex.Message}";
         }
     }
 

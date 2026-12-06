@@ -26,4 +26,9 @@
     <Folder Include="wwwroot\lib\imagenes\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\Arrocera.Data\Arrocera.Data.csproj" />
+    <ProjectReference Include="..\..\Arrocera.Services\Arrocera.Services.csproj" />
+  </ItemGroup>
+
 </Project>

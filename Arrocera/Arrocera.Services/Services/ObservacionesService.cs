@@ -1,14 +1,14 @@
 using Aplicada1.Core;
-using Arrocera.Data.Context;
+using Arrocera.Data.Data;
 using Arrocera.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
 namespace Arrocera.Services.Services;
 
-public class ObservacionesService(IDbContextFactory<Contexto> contextFactory) : IServiceResult<Observacione, int>
+public class ObservacionesService(IDbContextFactory<ApplicationDbContext> contextFactory) : IServiceResult<Observaciones, int>
 {
-    public async Task<Result> Guardar(Observacione observacion)
+    public async Task<Result> Guardar(Observaciones observacion)
     {
         if (!await Existe(observacion.ObservacionId))
         {
@@ -40,7 +40,7 @@ public class ObservacionesService(IDbContextFactory<Contexto> contextFactory) : 
             .AnyAsync(o => o.Nombre.ToLower() == normalizado && (!observacionIdExcluir.HasValue || o.ObservacionId != observacionIdExcluir.Value));
     }
 
-    private async Task<bool> Insertar(Observacione observacion)
+    private async Task<bool> Insertar(Observaciones observacion)
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
         observacion.Nombre = observacion.Nombre.Trim();
@@ -52,7 +52,7 @@ public class ObservacionesService(IDbContextFactory<Contexto> contextFactory) : 
         return await contexto.SaveChangesAsync() > 0;
     }
 
-    private async Task<bool> Modificar(Observacione observacion)
+    private async Task<bool> Modificar(Observaciones observacion)
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
         observacion.Nombre = observacion.Nombre.Trim();
@@ -63,14 +63,14 @@ public class ObservacionesService(IDbContextFactory<Contexto> contextFactory) : 
         return await contexto.SaveChangesAsync() > 0;
     }
 
-    public async Task<Result<Observacione?>> Buscar(int observacionId)
+    public async Task<Result<Observaciones?>> Buscar(int observacionId)
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
         return await contexto.Observaciones
             .FirstOrDefaultAsync(o => o.ObservacionId == observacionId);
     }
 
-    public async Task<Result<List<Observacione>>> GetList(Expression<Func<Observacione, bool>> criterio)
+    public async Task<Result<List<Observaciones>>> GetList(Expression<Func<Observaciones, bool>> criterio)
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
         return await contexto.Observaciones

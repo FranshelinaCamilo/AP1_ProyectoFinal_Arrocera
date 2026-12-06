@@ -1,4 +1,4 @@
-Ôªø@page "/Account/Register"
+@page "/Account/Register"
 
 @using System.ComponentModel.DataAnnotations
 @using System.Text
@@ -6,7 +6,7 @@
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Identity
 @using Microsoft.AspNetCore.WebUtilities
-@using Arrocera.Web.Data
+@using Arrocera.Data.Data
 
 @attribute [Authorize(Roles = "Administrador")]
 @inject UserManager<ApplicationUser> UserManager
@@ -87,7 +87,7 @@
         <div class="text-center mb-4">
             <div class="brand-badge">AD</div>
             <h1 class="h4 fw-bold mb-1" style="color: #06093D;">Crear cuenta</h1>
-            <p class="small mb-0" style="color: #11184A;">Arrocera Duarte SRL ‚Äî Laboratorio de Calidad</p>
+            <p class="small mb-0" style="color: #11184A;">Arrocera Duarte SRL ó Laboratorio de Calidad</p>
         </div>
 
         <StatusMessage Message="@Message" />
@@ -124,7 +124,7 @@
                            autocomplete="username"
                            aria-required="true"
                            placeholder="correo@arroceraduarte.com" />
-                <label for="Input.Email">Correo electr√≥nico</label>
+                <label for="Input.Email">Correo electrÛnico</label>
                 <ValidationMessage For="() => Input.Email" class="text-danger small mt-1" />
             </div>
 
@@ -135,8 +135,8 @@
                            class="form-control"
                            autocomplete="new-password"
                            aria-required="true"
-                           placeholder="Contrase√±a" />
-                <label for="Input.Password">Contrase√±a</label>
+                           placeholder="ContraseÒa" />
+                <label for="Input.Password">ContraseÒa</label>
                 <ValidationMessage For="() => Input.Password" class="text-danger small mt-1" />
             </div>
 
@@ -147,8 +147,8 @@
                            class="form-control"
                            autocomplete="new-password"
                            aria-required="true"
-                           placeholder="Confirmar contrase√±a" />
-                <label for="Input.ConfirmPassword">Confirmar contrase√±a</label>
+                           placeholder="Confirmar contraseÒa" />
+                <label for="Input.ConfirmPassword">Confirmar contraseÒa</label>
                 <ValidationMessage For="() => Input.ConfirmPassword" class="text-danger small mt-1" />
             </div>
 
@@ -265,20 +265,20 @@
         [Display(Name = "Cargo")]
         public string Cargo { get; set; } = "";
 
-        [Required(ErrorMessage = "El correo electr√≥nico es obligatorio.")]
-        [EmailAddress(ErrorMessage = "Ingresa un correo electr√≥nico v√°lido.")]
-        [Display(Name = "Correo electr√≥nico")]
+        [Required(ErrorMessage = "El correo electrÛnico es obligatorio.")]
+        [EmailAddress(ErrorMessage = "Ingresa un correo electrÛnico v·lido.")]
+        [Display(Name = "Correo electrÛnico")]
         public string Email { get; set; } = "";
 
-        [Required(ErrorMessage = "La contrase√±a es obligatoria.")]
-        [StringLength(100, ErrorMessage = "La {0} debe tener al menos {2} y m√°ximo {1} caracteres.", MinimumLength = 6)]
+        [Required(ErrorMessage = "La contraseÒa es obligatoria.")]
+        [StringLength(100, ErrorMessage = "La {0} debe tener al menos {2} y m·ximo {1} caracteres.", MinimumLength = 6)]
         [DataType(DataType.Password)]
-        [Display(Name = "Contrase√±a")]
+        [Display(Name = "ContraseÒa")]
         public string Password { get; set; } = "";
 
         [DataType(DataType.Password)]
-        [Display(Name = "Confirmar contrase√±a")]
-        [Compare("Password", ErrorMessage = "La contrase√±a y su confirmaci√≥n no coinciden.")]
+        [Display(Name = "Confirmar contraseÒa")]
+        [Compare("Password", ErrorMessage = "La contraseÒa y su confirmaciÛn no coinciden.")]
         public string ConfirmPassword { get; set; } = "";
     }
 }

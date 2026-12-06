@@ -1,14 +1,14 @@
 using Aplicada1.Core;
-using Arrocera.Data.Context;
+using Arrocera.Data.Data;
 using Arrocera.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
 namespace Arrocera.Services.Services;
 
-public class ClientesService(IDbContextFactory<Contexto> contextFactory) : IServiceResult<Cliente, int>
+public class ClientesService(IDbContextFactory<ApplicationDbContext> contextFactory) : IServiceResult<Clientes, int>
 {
-    public async Task<Result> Guardar(Cliente cliente)
+    public async Task<Result> Guardar(Clientes cliente)
     {
         if (!await Existe(cliente.ClienteId))
         {
@@ -39,7 +39,7 @@ public class ClientesService(IDbContextFactory<Contexto> contextFactory) : IServ
             .AnyAsync(c => c.Rnc == rnc && (!clienteIdExcluir.HasValue || c.ClienteId != clienteIdExcluir.Value));
     }
 
-    private async Task<bool> Insertar(Cliente cliente)
+    private async Task<bool> Insertar(Clientes cliente)
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
         cliente.CreatedAt = DateTime.UtcNow;
@@ -49,7 +49,7 @@ public class ClientesService(IDbContextFactory<Contexto> contextFactory) : IServ
         return await contexto.SaveChangesAsync() > 0;
     }
 
-    private async Task<bool> Modificar(Cliente cliente)
+    private async Task<bool> Modificar(Clientes cliente)
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
         cliente.UpdatedAt = DateTime.UtcNow;
@@ -58,14 +58,14 @@ public class ClientesService(IDbContextFactory<Contexto> contextFactory) : IServ
         return await contexto.SaveChangesAsync() > 0;
     }
 
-    public async Task<Result<Cliente?>> Buscar(int clienteId)
+    public async Task<Result<Clientes?>> Buscar(int clienteId)
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
         return await contexto.Clientes
             .FirstOrDefaultAsync(c => c.ClienteId == clienteId);
     }
 
-    public async Task<Result<List<Cliente>>> GetList(Expression<Func<Cliente, bool>> criterio)
+    public async Task<Result<List<Clientes>>> GetList(Expression<Func<Clientes, bool>> criterio)
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
         return await contexto.Clientes
