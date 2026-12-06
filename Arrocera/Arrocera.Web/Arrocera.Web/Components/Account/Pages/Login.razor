@@ -82,11 +82,17 @@
             box-shadow: 0 0 0 0.2rem rgba(6, 9, 61, 0.15);
         }
 
-    .password-field-group {
+    .password-input-box {
         position: relative;
+        height: 58px;
     }
 
-        .password-field-group .form-control {
+        .password-input-box .form-floating {
+            height: 100%;
+        }
+
+        .password-input-box .form-control {
+            height: 100%;
             padding-right: 2.85rem;
         }
 
@@ -98,11 +104,14 @@
         border: none;
         background: transparent;
         color: #11184A;
-        padding: 0.25rem 0.4rem;
+        padding: 0.35rem 0.5rem;
         line-height: 1;
         cursor: pointer;
         border-radius: 6px;
         z-index: 5;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
 
         .btn-toggle-password:hover,
@@ -143,24 +152,26 @@
                 <ValidationMessage For="() => Input.Email" class="text-danger small mt-1" />
             </div>
 
-            <div class="password-field-group mb-3">
-                <div class="form-floating">
-                    <InputText type="password"
-                               @bind-Value="Input.Password"
-                               id="Input.Password"
-                               class="form-control"
-                               autocomplete="current-password"
-                               aria-required="true"
-                               placeholder="Contraseña" />
-                    <label for="Input.Password">Contraseña</label>
+            <div class="mb-3">
+                <div class="password-input-box">
+                    <div class="form-floating">
+                        <InputText type="password"
+                                   @bind-Value="Input.Password"
+                                   id="Input.Password"
+                                   class="form-control"
+                                   autocomplete="current-password"
+                                   aria-required="true"
+                                   placeholder="Contraseña" />
+                        <label for="Input.Password">Contraseña</label>
+                    </div>
+                    <button type="button"
+                            id="togglePasswordBtn"
+                            class="btn-toggle-password"
+                            aria-label="Mostrar u ocultar contraseña"
+                            title="Mostrar u ocultar contraseña">
+                        <i id="togglePasswordIcon" class="bi bi-eye" aria-hidden="true"></i>
+                    </button>
                 </div>
-                <button type="button"
-                        id="togglePasswordBtn"
-                        class="btn-toggle-password"
-                        aria-label="Mostrar u ocultar contraseña"
-                        title="Mostrar u ocultar contraseña">
-                    <i id="togglePasswordIcon" class="bi bi-eye" aria-hidden="true"></i>
-                </button>
                 <ValidationMessage For="() => Input.Password" class="text-danger small mt-1" />
             </div>
 
@@ -186,31 +197,7 @@
     </div>
 </div>
 
-<script>
-    (() => {
-        const bindToggle = () => {
-            const btn = document.getElementById("togglePasswordBtn");
-            const input = document.getElementById("Input.Password");
-            const icon = document.getElementById("togglePasswordIcon");
-            if (!btn || !input || !icon || btn.getAttribute("data-bound") === "true") return;
-
-            btn.setAttribute("data-bound", "true");
-            btn.addEventListener("click", () => {
-                const isPassword = input.getAttribute("type") === "password";
-                input.setAttribute("type", isPassword ? "text" : "password");
-                icon.classList.toggle("bi-eye", !isPassword);
-                icon.classList.toggle("bi-eye-slash", isPassword);
-            });
-        };
-
-        if (document.readyState === "loading") {
-            document.addEventListener("DOMContentLoaded", bindToggle);
-        } else {
-            bindToggle();
-        }
-        document.addEventListener("blazor:enhancedload", bindToggle);
-    })();
-</script>
+<script src="js/password-toggle.js"></script>
 
 @code {
     private string? errorMessage;

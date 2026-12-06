@@ -218,28 +218,7 @@
     </div>
 </div>
 
-<script>
-    (() => {
-        if (window.__arroceraPasswordToggleBound) return;
-        window.__arroceraPasswordToggleBound = true;
-
-        document.addEventListener("click", (e) => {
-            const target = e.target instanceof Element ? e.target : null;
-            const btn = target ? target.closest(".btn-toggle-password") : null;
-            if (!btn) return;
-
-            const box = btn.closest(".password-input-box");
-            const input = box ? box.querySelector("input") : null;
-            const icon = btn.querySelector("i");
-            if (!input || !icon) return;
-
-            const isPassword = input.getAttribute("type") === "password";
-            input.setAttribute("type", isPassword ? "text" : "password");
-            icon.classList.toggle("bi-eye", !isPassword);
-            icon.classList.toggle("bi-eye-slash", isPassword);
-        });
-    })();
-</script>
+<script src="js/password-toggle.js"></script>
 
 @code {
     private IEnumerable<IdentityError>? identityErrors;
