@@ -1,10 +1,10 @@
-ï»¿@page "/"
+@page "/"
 @layout AuthLayout
 
 @using System.ComponentModel.DataAnnotations
 @using Microsoft.AspNetCore.Authentication
 @using Microsoft.AspNetCore.Identity
-@using Arrocera.Web.Data
+@using Arrocera.Data.Data
 @using Arrocera.Web.Components.Layout
 
 @inject UserManager<ApplicationUser> UserManager
@@ -13,7 +13,7 @@
 @inject NavigationManager NavigationManager
 @inject IdentityRedirectManager RedirectManager
 
-<PageTitle>Iniciar sesiÃ³n - Arrocera Duarte SRL</PageTitle>
+<PageTitle>Iniciar sesión - Arrocera Duarte SRL</PageTitle>
 
 <style>
     .login-wrapper {
@@ -93,7 +93,7 @@
         <div class="text-center mb-4">
             <div class="brand-badge">AD</div>
             <h1 class="h4 fw-bold mb-1" style="color: #06093D;">Arrocera Duarte SRL</h1>
-            <p class="small mb-0" style="color: #11184A;">Laboratorio de Calidad â€” Inicia sesiÃ³n para continuar</p>
+            <p class="small mb-0" style="color: #11184A;">Laboratorio de Calidad — Inicia sesión para continuar</p>
         </div>
 
         <StatusMessage Message="@errorMessage" />
@@ -109,7 +109,7 @@
                            autocomplete="username"
                            aria-required="true"
                            placeholder="correo@arroceraduarte.com" />
-                <label for="Input.Email">Correo electrÃ³nico</label>
+                <label for="Input.Email">Correo electrónico</label>
                 <ValidationMessage For="() => Input.Email" class="text-danger small mt-1" />
             </div>
 
@@ -120,8 +120,8 @@
                            class="form-control"
                            autocomplete="current-password"
                            aria-required="true"
-                           placeholder="ContraseÃ±a" />
-                <label for="Input.Password">ContraseÃ±a</label>
+                           placeholder="Contraseña" />
+                <label for="Input.Password">Contraseña</label>
                 <ValidationMessage For="() => Input.Password" class="text-danger small mt-1" />
             </div>
 
@@ -136,12 +136,12 @@
                 </div>
 
                 <a href="Account/ForgotPassword" class="small text-decoration-none" style="color: #11184A;">
-                    Â¿Olvidaste tu clave?
+                    ¿Olvidaste tu clave?
                 </a>
             </div>
 
             <button type="submit" class="w-100 btn btn-arrocera">
-                Iniciar sesiÃ³n
+                Iniciar sesión
             </button>
         </EditForm>
     </div>
@@ -197,7 +197,7 @@
 
             if (user is not null && !user.Activo)
             {
-                errorMessage = "Error: Esta cuenta estÃ¡ desactivada. Contacta al administrador.";
+                errorMessage = "Error: Esta cuenta está desactivada. Contacta al administrador.";
                 return;
             }
 
@@ -222,7 +222,7 @@
         }
         else
         {
-            errorMessage = "Error: Credenciales invÃ¡lidas.";
+            errorMessage = "Error: Credenciales inválidas.";
         }
     }
 

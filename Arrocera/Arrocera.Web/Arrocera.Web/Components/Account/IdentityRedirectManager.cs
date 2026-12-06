@@ -1,4 +1,4 @@
-using Arrocera.Web.Data;
+using Arrocera.Data.Data;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Identity;
 

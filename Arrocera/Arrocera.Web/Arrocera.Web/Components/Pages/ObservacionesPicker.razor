@@ -1,10 +1,10 @@
-锘緻using Arrocera.Web.Models
+@using Arrocera.Data.Models
 
 <div class="col-auto input-group align-items-center">
-    <label class="col-form-label input-group-text">Observaci贸n:</label>
+    <label class="col-form-label input-group-text">Observaci髇:</label>
 
     <InputSelect class="form-control form-select" @bind-Value="ObservacionId">
-        <option disabled value="0">-- Seleccione una observaci贸n --</option>
+        <option disabled value="0">-- Seleccione una observaci髇 --</option>
         @foreach (var obs in Observaciones)
         {
             <option value="@obs.ObservacionId">@obs.ObservacionId - @obs.Nombre (@obs.UnidadMedida)</option>
@@ -57,7 +57,7 @@
 
             if (seleccionada is null)
             {
-                ErrorMessage = "La observaci贸n seleccionada no es v谩lida.";
+                ErrorMessage = "La observaci髇 seleccionada no es v醠ida.";
                 return;
             }
 
@@ -65,7 +65,7 @@
         }
         else
         {
-            ErrorMessage = "Debe seleccionar una observaci贸n y colocar un valor v谩lido.";
+            ErrorMessage = "Debe seleccionar una observaci髇 y colocar un valor v醠ido.";
         }
     }
 }

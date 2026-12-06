@@ -1,11 +1,12 @@
 using Aplicada1.Core;
-using Arrocera.Data.Context;
+using Arrocera.Data.Data;
 using Arrocera.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
+
 namespace Arrocera.Services.Services;
 
-public class PruebasLaboratorioService(IDbContextFactory<Contexto> contextFactory)
+public class PruebasLaboratorioService(IDbContextFactory<ApplicationDbContext> contextFactory)
     : IServiceResult<PruebasLaboratorio, int>
 {
     public async Task<Result> Guardar(PruebasLaboratorio prueba)
@@ -54,7 +55,7 @@ public class PruebasLaboratorioService(IDbContextFactory<Contexto> contextFactor
     public async Task<bool> Existe(int pruebaLaboratorioId)
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
-        return await contexto.PruebasLaboratorios
+        return await contexto.PruebasLaboratorio
             .AnyAsync(p => p.PruebaLaboratorioId == pruebaLaboratorioId);
     }
 
@@ -68,16 +69,16 @@ public class PruebasLaboratorioService(IDbContextFactory<Contexto> contextFactor
         prueba.Color ??= string.Empty;
         prueba.CreatedAt = DateTime.UtcNow;
         prueba.UpdatedAt = DateTime.UtcNow;
-        prueba.PruebasLaboratorioDetalles ??= [];
+        prueba.PruebasLaboratorioDetalle ??= [];
 
-        foreach (var detalle in prueba.PruebasLaboratorioDetalles)
+        foreach (var detalle in prueba.PruebasLaboratorioDetalle)
         {
             detalle.Id = 0;
             detalle.PruebaLaboratorio = null;
             detalle.Observacion = null;
         }
 
-        contexto.PruebasLaboratorios.Add(prueba);
+        contexto.PruebasLaboratorio.Add(prueba);
         return await contexto.SaveChangesAsync() > 0;
     }
 
@@ -85,14 +86,14 @@ public class PruebasLaboratorioService(IDbContextFactory<Contexto> contextFactor
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
 
-        var pruebaExistente = await contexto.PruebasLaboratorios
+        var pruebaExistente = await contexto.PruebasLaboratorio
             .AsNoTracking()
             .FirstOrDefaultAsync(p => p.PruebaLaboratorioId == prueba.PruebaLaboratorioId);
 
         if (pruebaExistente is null)
             return false;
 
-        await contexto.PruebasLaboratorioDetalles
+        await contexto.PruebasLaboratorioDetalle
             .Where(d => d.PruebaLaboratorioId == prueba.PruebaLaboratorioId)
             .ExecuteDeleteAsync();
 
@@ -102,9 +103,9 @@ public class PruebasLaboratorioService(IDbContextFactory<Contexto> contextFactor
         prueba.Color ??= string.Empty;
         prueba.CreatedAt = pruebaExistente.CreatedAt;
         prueba.UpdatedAt = DateTime.UtcNow;
-        prueba.PruebasLaboratorioDetalles ??= [];
+        prueba.PruebasLaboratorioDetalle ??= [];
 
-        foreach (var detalle in prueba.PruebasLaboratorioDetalles)
+        foreach (var detalle in prueba.PruebasLaboratorioDetalle)
         {
             detalle.Id = 0;
             detalle.PruebaLaboratorioId = prueba.PruebaLaboratorioId;
@@ -119,11 +120,11 @@ public class PruebasLaboratorioService(IDbContextFactory<Contexto> contextFactor
     public async Task<Result<PruebasLaboratorio?>> Buscar(int pruebaLaboratorioId)
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
-        var prueba = await contexto.PruebasLaboratorios
+        var prueba = await contexto.PruebasLaboratorio
             .Include(p => p.TicketPesaje)
             .Include(p => p.Analista)
             .Include(p => p.CategoriaArroz)
-            .Include(p => p.PruebasLaboratorioDetalles)
+            .Include(p => p.PruebasLaboratorioDetalle)
                 .ThenInclude(d => d.Observacion)
             .AsNoTracking()
             .FirstOrDefaultAsync(p => p.PruebaLaboratorioId == pruebaLaboratorioId);
@@ -134,11 +135,11 @@ public class PruebasLaboratorioService(IDbContextFactory<Contexto> contextFactor
     public async Task<Result<List<PruebasLaboratorio>>> GetList(Expression<Func<PruebasLaboratorio, bool>> criterio)
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
-        return await contexto.PruebasLaboratorios
+        return await contexto.PruebasLaboratorio
             .Include(p => p.TicketPesaje)
             .Include(p => p.Analista)
             .Include(p => p.CategoriaArroz)
-            .Include(p => p.PruebasLaboratorioDetalles)
+            .Include(p => p.PruebasLaboratorioDetalle)
                 .ThenInclude(d => d.Observacion)
             .Where(criterio)
             .AsNoTracking()
@@ -149,15 +150,15 @@ public class PruebasLaboratorioService(IDbContextFactory<Contexto> contextFactor
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
 
-        var prueba = await contexto.PruebasLaboratorios
-            .Include(p => p.PruebasLaboratorioDetalles)
+        var prueba = await contexto.PruebasLaboratorio
+            .Include(p => p.PruebasLaboratorioDetalle)
             .FirstOrDefaultAsync(p => p.PruebaLaboratorioId == pruebaLaboratorioId);
 
         if (prueba is null)
             return Result.Failure(new Error("PruebaNoEncontrada", "La prueba de laboratorio no fue encontrada."));
 
-        contexto.PruebasLaboratorioDetalles.RemoveRange(prueba.PruebasLaboratorioDetalles);
-        contexto.PruebasLaboratorios.Remove(prueba);
+        contexto.PruebasLaboratorioDetalle.RemoveRange(prueba.PruebasLaboratorioDetalle);
+        contexto.PruebasLaboratorio.Remove(prueba);
 
         var cantidad = await contexto.SaveChangesAsync();
         return cantidad > 0
@@ -168,11 +169,11 @@ public class PruebasLaboratorioService(IDbContextFactory<Contexto> contextFactor
     public async Task<List<PruebasLaboratorio>> Listar(Expression<Func<PruebasLaboratorio, bool>> criterio)
     {
         await using var contexto = await contextFactory.CreateDbContextAsync();
-        return await contexto.PruebasLaboratorios
+        return await contexto.PruebasLaboratorio
             .Include(p => p.TicketPesaje)
             .Include(p => p.Analista)
             .Include(p => p.CategoriaArroz)
-            .Include(p => p.PruebasLaboratorioDetalles)
+            .Include(p => p.PruebasLaboratorioDetalle)
                 .ThenInclude(d => d.Observacion)
             .Where(criterio)
             .AsNoTracking()

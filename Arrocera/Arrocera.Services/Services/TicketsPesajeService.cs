@@ -1,12 +1,12 @@
 using Aplicada1.Core;
-using Arrocera.Data.Context;
+using Arrocera.Data.Data;
 using Arrocera.Data.Models;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
 namespace Arrocera.Services.Services;
 
-public class TicketsPesajeService(IDbContextFactory<Contexto> contextFactory)
+public class TicketsPesajeService(IDbContextFactory<ApplicationDbContext> contextFactory)
 {
     public async Task<Result> Guardar(TicketsPesaje ticket)
     {
