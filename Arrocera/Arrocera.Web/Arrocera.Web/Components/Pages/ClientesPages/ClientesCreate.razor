@@ -6,6 +6,7 @@
 @inject ClientesService clientesService
 @inject ToastService toastService
 @inject NavigationManager navigationManager
+@inject NotificacionesService Notificaciones
 
 <PageTitle>Crear Cliente - Arrocera Duarte SRL</PageTitle>
 
@@ -76,16 +77,20 @@
 
             var crearResult = await clientesService.Guardar(Cliente);
 
-            crearResult.OnSuccess(() =>
+            if (crearResult.IsSuccess)
             {
+                await Notificaciones.EnviarCambioAsync(
+                    "Cliente",
+                    "Creado",
+                    $"{Cliente.Nombre} (RNC: {Cliente.Rnc})");
+
                 toastService.ShowSuccess("Cliente guardado correctamente.");
                 navigationManager.NavigateTo("/Clientes");
-            });
-
-            crearResult.OnFailure(() =>
+            }
+            else
             {
                 toastService.ShowError("No se pudo guardar el cliente. Verifica que el RNC no esté duplicado.");
-            });
+            }
         }
         finally
         {

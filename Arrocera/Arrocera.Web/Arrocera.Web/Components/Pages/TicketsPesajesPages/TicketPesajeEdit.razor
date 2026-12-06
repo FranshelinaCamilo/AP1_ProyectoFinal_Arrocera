@@ -3,6 +3,7 @@
 @rendermode InteractiveServer
 
 @attribute [Authorize(Roles = "Administrador, Analista")]
+@inject NotificacionesService Notificaciones
 @inject TicketsPesajeService ticketsService
 @inject ClientesService clientesService
 @inject VariedadesService variedadesService
@@ -168,16 +169,27 @@
 
             var resultModificado = await ticketsService.Guardar(Ticket);
 
-            resultModificado.OnSuccess(() =>
+            if (resultModificado.IsSuccess)
             {
+                var clienteNombre = ListaClientes
+                    .FirstOrDefault(c => c.ClienteId == Ticket.ClienteId)?.Nombre;
+
+                var detalle = string.IsNullOrWhiteSpace(clienteNombre)
+                    ? $"Ticket #{Ticket.NumeroTicket} — Placa: {Ticket.Placa} — Estado: {Ticket.Estado}"
+                    : $"Ticket #{Ticket.NumeroTicket} ({clienteNombre}) — Placa: {Ticket.Placa} — Estado: {Ticket.Estado}";
+
+                await Notificaciones.EnviarCambioAsync(
+                    "Ticket de pesaje",
+                    "Modificado",
+                    detalle);
+
                 toastService.ShowSuccess("Ticket de pesaje modificado correctamente.");
                 navigationManager.NavigateTo("/TicketsPesaje");
-            });
-
-            resultModificado.OnFailure(() =>
+            }
+            else
             {
                 toastService.ShowError("No se pudo modificar el Ticket de pesaje.");
-            });
+            }
         }
         finally
         {
@@ -194,18 +206,24 @@
 
         try
         {
+            var numeroTicket = Ticket.NumeroTicket;
+            var placa = Ticket.Placa;
             var resultEliminado = await ticketsService.Eliminar(Ticket.TicketPesajeId);
 
-            resultEliminado.OnSuccess(() =>
+            if (resultEliminado.IsSuccess)
             {
+                await Notificaciones.EnviarCambioAsync(
+                    "Ticket de pesaje",
+                    "Eliminado",
+                    $"Ticket #{numeroTicket} — Placa: {placa}");
+
                 toastService.ShowSuccess("Ticket de pesaje eliminado correctamente.");
                 navigationManager.NavigateTo("/TicketsPesaje");
-            });
-
-            resultEliminado.OnFailure(() =>
+            }
+            else
             {
                 toastService.ShowError("No se pudo eliminar el Ticket de pesaje.");
-            });
+            }
         }
         finally
         {

@@ -1,7 +1,9 @@
-using Arrocera.Web.Components;
-using Arrocera.Web.Components.Account;
 using Arrocera.Data.Data;
 using Arrocera.Services.Services;
+using Arrocera.Web.Components;
+using Arrocera.Web.Components.Account;
+using Arrocera.Web.Hubs;
+using Arrocera.Web.Services;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -47,7 +49,9 @@ builder.Services.AddSingleton<IEmailSender<ApplicationUser>, IdentityNoOpEmailSe
 builder.Services.AddScoped<ClientesService>();
 builder.Services.AddScoped<UsuariosService>();
 builder.Services.AddScoped<ObservacionesService>();
+builder.Services.AddScoped<NotificacionesService>();
 builder.Services.AddBlazorBootstrap();
+builder.Services.AddSignalR();
 
 var app = builder.Build();
 
@@ -78,6 +82,7 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
+app.MapHub<ArroceraHub>("/arroceraHub");
 
 // Add additional endpoints required by the Identity /Account Razor components.
 app.MapAdditionalIdentityEndpoints();

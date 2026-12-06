@@ -1,0 +1,106 @@
+﻿@using Arrocera.Web.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@inject NotificacionesService Notificaciones
+@implements IDisposable
+
+@rendermode InteractiveServer
+
+<AuthorizeView Roles="Administrador">
+    <Authorized>
+        <div class="position-relative d-inline-block">
+            <button type="button"
+                    class="btn btn-link text-dark position-relative p-1 text-decoration-none"
+                    title="Notificaciones"
+                    @onclick="AlternarVentana">
+                <i class="bi bi-bell fs-5"></i>
+                @if (Notificaciones.NoLeidasCount > 0)
+                {
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
+                          style="font-size: 0.65rem;">
+                        @(Notificaciones.NoLeidasCount > 99 ? "99+" : Notificaciones.NoLeidasCount)
+                    </span>
+                }
+            </button>
+
+            @if (_abierta)
+            {
+                <div class="card shadow border-0 position-absolute end-0 mt-2"
+                     style="width: 340px; max-height: 420px; z-index: 1050;">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center py-2 px-3">
+                        <span class="fw-semibold small">Notificaciones (@Notificaciones.NoLeidasCount sin leer)</span>
+                        <div class="d-flex gap-2">
+                            @if (Notificaciones.NoLeidasCount > 0)
+                            {
+                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none"
+                                        @onclick="Notificaciones.MarcarTodasLeidas">
+                                    Marcar leídas
+                                </button>
+                            }
+                            @if (Notificaciones.Notificaciones.Count > 0)
+                            {
+                                <button type="button" class="btn btn-link btn-sm p-0 text-danger text-decoration-none"
+                                        @onclick="Notificaciones.Limpiar">
+                                    Limpiar
+                                </button>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="list-group list-group-flush overflow-auto" style="max-height: 350px;">
+                        @if (Notificaciones.Notificaciones.Count == 0)
+                        {
+                            <div class="p-3 text-center text-muted small">
+                                No hay notificaciones recientes.
+                            </div>
+                        }
+                        else
+                        {
+                            @foreach (var item in Notificaciones.Notificaciones)
+                            {
+                                <button type="button"
+                                        class="list-group-item list-group-item-action text-start py-2 px-3 @(item.Leida ? "" : "bg-light fw-semibold")"
+                                        @onclick="() => Notificaciones.MarcarLeida(item.Id)">
+                                    <div class="d-flex justify-content-between align-items-start gap-2">
+                                        <span class="small">@item.Entidad — @item.Accion</span>
+                                        <span class="text-muted" style="font-size: 0.7rem; white-space: nowrap;">
+                                            @item.Fecha.ToString("HH:mm")
+                                        </span>
+                                    </div>
+                                    @if (!string.IsNullOrWhiteSpace(item.Detalle))
+                                    {
+                                        <div class="text-muted small mt-1">@item.Detalle</div>
+                                    }
+                                </button>
+                            }
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </Authorized>
+</AuthorizeView>
+
+@code {
+    private bool _abierta;
+
+    protected override async Task OnInitializedAsync()
+    {
+        Notificaciones.OnCambio += Refrescar;
+        await Notificaciones.IniciarAsync();
+    }
+
+    private void AlternarVentana()
+    {
+        _abierta = !_abierta;
+    }
+
+    private void Refrescar()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        Notificaciones.OnCambio -= Refrescar;
+    }
+}
