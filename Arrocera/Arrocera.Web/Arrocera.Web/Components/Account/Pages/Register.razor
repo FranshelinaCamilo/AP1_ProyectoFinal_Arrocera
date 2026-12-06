@@ -80,6 +80,45 @@
             border-color: #06093D;
             box-shadow: 0 0 0 0.2rem rgba(6, 9, 61, 0.15);
         }
+
+    .password-input-box {
+        position: relative;
+        height: 58px;
+    }
+
+        .password-input-box .form-floating {
+            height: 100%;
+        }
+
+        .password-input-box .form-control {
+            height: 100%;
+            padding-right: 2.85rem;
+        }
+
+    .btn-toggle-password {
+        position: absolute;
+        top: 50%;
+        right: 0.65rem;
+        transform: translateY(-50%);
+        border: none;
+        background: transparent;
+        color: #11184A;
+        padding: 0.35rem 0.5rem;
+        line-height: 1;
+        cursor: pointer;
+        border-radius: 6px;
+        z-index: 5;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+        .btn-toggle-password:hover,
+        .btn-toggle-password:focus {
+            color: #06093D;
+            background-color: rgba(6, 9, 61, 0.06);
+            outline: none;
+        }
 </style>
 
 <div class="register-wrapper">
@@ -128,27 +167,47 @@
                 <ValidationMessage For="() => Input.Email" class="text-danger small mt-1" />
             </div>
 
-            <div class="form-floating mb-3">
-                <InputText type="password"
-                           @bind-Value="Input.Password"
-                           id="Input.Password"
-                           class="form-control"
-                           autocomplete="new-password"
-                           aria-required="true"
-                           placeholder="Contraseña" />
-                <label for="Input.Password">Contraseña</label>
+            <div class="mb-3">
+                <div class="password-input-box">
+                    <div class="form-floating">
+                        <InputText type="password"
+                                   @bind-Value="Input.Password"
+                                   id="Input.Password"
+                                   class="form-control"
+                                   autocomplete="new-password"
+                                   aria-required="true"
+                                   placeholder="Contraseña" />
+                        <label for="Input.Password">Contraseña</label>
+                    </div>
+                    <button type="button"
+                            class="btn-toggle-password"
+                            aria-label="Mostrar u ocultar contraseña"
+                            title="Mostrar u ocultar contraseña">
+                        <i class="bi bi-eye" aria-hidden="true"></i>
+                    </button>
+                </div>
                 <ValidationMessage For="() => Input.Password" class="text-danger small mt-1" />
             </div>
 
-            <div class="form-floating mb-4">
-                <InputText type="password"
-                           @bind-Value="Input.ConfirmPassword"
-                           id="Input.ConfirmPassword"
-                           class="form-control"
-                           autocomplete="new-password"
-                           aria-required="true"
-                           placeholder="Confirmar contraseña" />
-                <label for="Input.ConfirmPassword">Confirmar contraseña</label>
+            <div class="mb-4">
+                <div class="password-input-box">
+                    <div class="form-floating">
+                        <InputText type="password"
+                                   @bind-Value="Input.ConfirmPassword"
+                                   id="Input.ConfirmPassword"
+                                   class="form-control"
+                                   autocomplete="new-password"
+                                   aria-required="true"
+                                   placeholder="Confirmar contraseña" />
+                        <label for="Input.ConfirmPassword">Confirmar contraseña</label>
+                    </div>
+                    <button type="button"
+                            class="btn-toggle-password"
+                            aria-label="Mostrar u ocultar confirmación de contraseña"
+                            title="Mostrar u ocultar confirmación de contraseña">
+                        <i class="bi bi-eye" aria-hidden="true"></i>
+                    </button>
+                </div>
                 <ValidationMessage For="() => Input.ConfirmPassword" class="text-danger small mt-1" />
             </div>
 
@@ -158,6 +217,29 @@
         </EditForm>
     </div>
 </div>
+
+<script>
+    (() => {
+        if (window.__arroceraPasswordToggleBound) return;
+        window.__arroceraPasswordToggleBound = true;
+
+        document.addEventListener("click", (e) => {
+            const target = e.target instanceof Element ? e.target : null;
+            const btn = target ? target.closest(".btn-toggle-password") : null;
+            if (!btn) return;
+
+            const box = btn.closest(".password-input-box");
+            const input = box ? box.querySelector("input") : null;
+            const icon = btn.querySelector("i");
+            if (!input || !icon) return;
+
+            const isPassword = input.getAttribute("type") === "password";
+            input.setAttribute("type", isPassword ? "text" : "password");
+            icon.classList.toggle("bi-eye", !isPassword);
+            icon.classList.toggle("bi-eye-slash", isPassword);
+        });
+    })();
+</script>
 
 @code {
     private IEnumerable<IdentityError>? identityErrors;
