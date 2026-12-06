@@ -3,6 +3,7 @@
 @implements IDisposable
 
 @attribute [Authorize(Roles = "Administrador, Analista")]
+@inject NotificacionesService Notificaciones
 @inject IDbContextFactory<ApplicationDbContext> DbFactory
 @inject PruebasLaboratorioService PruebasService
 @inject AuthenticationStateProvider AuthStateProvider
@@ -519,6 +520,19 @@
 
             if (guardadoOk)
             {
+                var nroTicket = ticket?.NumeroTicket.ToString() ?? prueba.TicketPesajeId.ToString();
+                var categoriaNombre = categoriasDisponibles
+                    .FirstOrDefault(c => c.CategoriaArrozId == prueba.CategoriaArrozId)?.Nombre;
+
+                var detalleNotificacion = string.IsNullOrWhiteSpace(categoriaNombre)
+                    ? $"Prueba #{prueba.PruebaLaboratorioId} (Ticket #{nroTicket}) — Rotura: {prueba.Rotura:0.##}%"
+                    : $"Prueba #{prueba.PruebaLaboratorioId} (Ticket #{nroTicket}) — {categoriaNombre} (Rotura: {prueba.Rotura:0.##}%)";
+
+                await Notificaciones.EnviarCambioAsync(
+                    "Prueba de laboratorio",
+                    "Modificada",
+                    detalleNotificacion);
+
                 Navigation.NavigateTo("/PruebasLaboratorio");
             }
         }

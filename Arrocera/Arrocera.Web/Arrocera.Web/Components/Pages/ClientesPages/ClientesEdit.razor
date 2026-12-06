@@ -6,6 +6,7 @@
 @inject ClientesService clientesService
 @inject ToastService toastService
 @inject NavigationManager navigationManager
+@inject NotificacionesService Notificaciones
 
 <PageTitle>Editar Cliente - Arrocera Duarte SRL</PageTitle>
 
@@ -124,16 +125,20 @@
 
             var resultModificado = await clientesService.Guardar(Cliente);
 
-            resultModificado.OnSuccess(() =>
+            if (resultModificado.IsSuccess)
             {
+                await Notificaciones.EnviarCambioAsync(
+                    "Cliente",
+                    "Modificado",
+                    $"{Cliente.Nombre} (RNC: {Cliente.Rnc})");
+
                 toastService.ShowSuccess("Cliente modificado correctamente.");
                 navigationManager.NavigateTo("/Clientes");
-            });
-
-            resultModificado.OnFailure(() =>
+            }
+            else
             {
                 toastService.ShowError("Error al modificar el cliente.");
-            });
+            }
         }
         finally
         {
@@ -150,18 +155,24 @@
 
         try
         {
-            var resultEliminado = await clientesService.Eliminar(Cliente.ClienteId);
+            var nombreCliente = Cliente.Nombre;
+            var idCliente = Cliente.ClienteId;
+            var resultEliminado = await clientesService.Eliminar(idCliente);
 
-            resultEliminado.OnSuccess(() =>
+            if (resultEliminado.IsSuccess)
             {
+                await Notificaciones.EnviarCambioAsync(
+                    "Cliente",
+                    "Eliminado",
+                    $"{nombreCliente} (ID #{idCliente})");
+
                 toastService.ShowSuccess("Cliente eliminado correctamente.");
                 navigationManager.NavigateTo("/Clientes");
-            });
-
-            resultEliminado.OnFailure(() =>
+            }
+            else
             {
                 toastService.ShowError("Error al eliminar el cliente.");
-            });
+            }
         }
         finally
         {

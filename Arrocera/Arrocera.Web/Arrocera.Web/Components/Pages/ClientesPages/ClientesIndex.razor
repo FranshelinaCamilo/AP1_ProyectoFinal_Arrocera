@@ -4,6 +4,7 @@
 @attribute [Authorize(Roles = "Administrador, Analista")]
 @inject ClientesService clientesService
 @inject ToastService toastService
+@inject NotificacionesService Notificaciones
 
 <PageTitle>Registro de Clientes - Arrocera Duarte SRL</PageTitle>
 
@@ -107,7 +108,22 @@
 
     protected override async Task OnInitializedAsync()
     {
+        Notificaciones.OnCambio += OnNotificacionRecibida;
         await CargarClientesAsync(c => true);
+    }
+
+    private void OnNotificacionRecibida()
+    {
+        _ = InvokeAsync(async () =>
+        {
+            await CargarClientesAsync(c => true);
+            StateHasChanged();
+        });
+    }
+
+    public void Dispose()
+    {
+        Notificaciones.OnCambio -= OnNotificacionRecibida;
     }
 
     private async Task OnInputKeyDown(KeyboardEventArgs e)

@@ -4,6 +4,7 @@
 @implements IDisposable
 
 @attribute [Authorize(Roles = "Administrador, Analista")]
+@inject NotificacionesService Notificaciones
 @inject TicketsPesajeService ticketsService
 @inject ClientesService clientesService
 @inject VariedadesService variedadesService
@@ -172,16 +173,27 @@
 
             var crearResult = await ticketsService.Guardar(Ticket);
 
-            crearResult.OnSuccess(() =>
+            if (crearResult.IsSuccess)
             {
+                var clienteNombre = ListaClientes
+                    .FirstOrDefault(c => c.ClienteId == Ticket.ClienteId)?.Nombre;
+
+                var detalle = string.IsNullOrWhiteSpace(clienteNombre)
+                    ? $"Ticket #{Ticket.NumeroTicket} — Placa: {Ticket.Placa} — {Ticket.CantidadSacos} sacos"
+                    : $"Ticket #{Ticket.NumeroTicket} ({clienteNombre}) — Placa: {Ticket.Placa} — {Ticket.CantidadSacos} sacos";
+
+                await Notificaciones.EnviarCambioAsync(
+                    "Ticket de pesaje",
+                    "Creado",
+                    detalle);
+
                 toastService.ShowSuccess("Ticket de pesaje guardado correctamente.");
                 navigationManager.NavigateTo("/TicketsPesaje");
-            });
-
-            crearResult.OnFailure(() =>
+            }
+            else
             {
                 toastService.ShowError("No se pudo guardar el Ticket de pesaje.");
-            });
+            }
         }
         finally
         {

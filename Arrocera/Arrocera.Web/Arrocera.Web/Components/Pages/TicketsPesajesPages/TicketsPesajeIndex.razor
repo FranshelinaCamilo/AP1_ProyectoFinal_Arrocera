@@ -1,7 +1,9 @@
 ﻿@page "/TicketsPesaje"
 @rendermode InteractiveServer
+@implements IDisposable
 
 @attribute [Authorize(Roles = "Administrador, Analista")]
+@inject NotificacionesService Notificaciones
 @inject TicketsPesajeService ticketsService
 @inject ToastService toastService
 
@@ -87,10 +89,27 @@
     private IQueryable<TicketsPesaje>? itemsQueryable = Enumerable.Empty<TicketsPesaje>().AsQueryable();
     private string Filtro { get; set; } = string.Empty;
     private string ValorFiltro { get; set; } = string.Empty;
+    private bool _disposed;
 
     protected override async Task OnInitializedAsync()
     {
+        Notificaciones.OnCambio += OnNotificacionRecibida;
         await CargarTicketsAsync(t => true);
+    }
+
+    private void OnNotificacionRecibida()
+    {
+        if (_disposed)
+            return;
+
+        _ = InvokeAsync(async () =>
+        {
+            if (_disposed)
+                return;
+
+            await CargarTicketsAsync(t => true);
+            StateHasChanged();
+        });
     }
 
     private async Task OnInputKeyDown(KeyboardEventArgs e)
@@ -172,4 +191,10 @@
         "Anulado" => "badge-anulado",
         _ => "badge-pendiente"
     };
+
+    public void Dispose()
+    {
+        _disposed = true;
+        Notificaciones.OnCambio -= OnNotificacionRecibida;
+    }
 }

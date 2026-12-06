@@ -1,7 +1,9 @@
 ﻿@page "/PruebasLaboratorio"
 @rendermode InteractiveServer
+@implements IDisposable
 
 @attribute [Authorize(Roles = "Administrador, Analista")]
+@inject NotificacionesService Notificaciones
 @inject PruebasLaboratorioService pruebasService
 @inject ToastService toastService
 
@@ -119,10 +121,27 @@
     private string ValorFiltro { get; set; } = string.Empty;
     private DateTime? Desde { get; set; }
     private DateTime? Hasta { get; set; }
+    private bool _disposed;
 
     protected override async Task OnInitializedAsync()
     {
+        Notificaciones.OnCambio += OnNotificacionRecibida;
         await CargarPruebasAsync(p => true);
+    }
+
+    private void OnNotificacionRecibida()
+    {
+        if (_disposed)
+            return;
+
+        _ = InvokeAsync(async () =>
+        {
+            if (_disposed)
+                return;
+
+            await CargarPruebasAsync(p => true);
+            StateHasChanged();
+        });
     }
 
     private async Task OnInputKeyDown(KeyboardEventArgs e)
@@ -244,4 +263,10 @@
         "Pendiente" => "badge-pendiente",
         _ => "badge-pendiente"
     };
+
+    public void Dispose()
+    {
+        _disposed = true;
+        Notificaciones.OnCambio -= OnNotificacionRecibida;
+    }
 }
