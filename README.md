@@ -45,11 +45,3 @@
 | **Analista** | `franshelinacamilo@gmail.com` | `Admin123*` | Gestión operativa; sus cambios generan notificaciones en tiempo real. | 
 | **Administrador** | `admin@arrocera.local` | `Admin123*` | Acceso administrativo; sus cambios no generan notificaciones. | 
 | **Administrador** | `DSime07@gmail.com` | `Admin123*` | Acceso administrativo; sus cambios no generan notificaciones. | 
-
-## Uso rápido para revisión
-
-1. Inicia sesión en la pantalla principal (`/`) con una de las credenciales anteriores.
-
-2. Revisa el panel principal (`/Home`) y navega a **Tickets de pesaje** o **Pruebas de laboratorio** para probar creación, edición, filtros y eliminación.
-
-3. Verifica en **Reportes** los filtros por fecha y entidad.
