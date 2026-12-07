@@ -1,6 +1,7 @@
 ﻿@using Arrocera.Web.Services
 @using Microsoft.AspNetCore.Components.Authorization
 @inject NotificacionesService Notificaciones
+@inject IJSRuntime JS
 @implements IDisposable
 
 @rendermode InteractiveServer
@@ -8,7 +9,8 @@
 <AuthorizeView Roles="Administrador">
     <Authorized>
         <div class="position-relative d-inline-block">
-            <button type="button"
+            <button @ref="_btnCampana"
+                    type="button"
                     class="btn btn-link text-dark position-relative p-1 text-decoration-none"
                     title="Notificaciones"
                     @onclick="AlternarVentana">
@@ -24,8 +26,8 @@
 
             @if (_abierta)
             {
-                <div class="card shadow border-0 position-absolute end-0 mt-2"
-                     style="width: 340px; max-height: 420px; z-index: 1050;">
+                <div class="card shadow border-0"
+                     style="@($"position: fixed; top: {_topPx}px; right: {_rightPx}px; width: 340px; max-height: 420px; z-index: 9999;")">
                     <div class="card-header bg-white d-flex justify-content-between align-items-center py-2 px-3">
                         <span class="fw-semibold small">Notificaciones (@Notificaciones.NoLeidasCount sin leer)</span>
                         <div class="d-flex gap-2">
@@ -81,7 +83,10 @@
 </AuthorizeView>
 
 @code {
+    private ElementReference _btnCampana;
     private bool _abierta;
+    private int _topPx = 56;
+    private int _rightPx = 16;
 
     protected override async Task OnInitializedAsync()
     {
@@ -89,9 +94,32 @@
         await Notificaciones.IniciarAsync();
     }
 
-    private void AlternarVentana()
+    private async Task AlternarVentana()
     {
         _abierta = !_abierta;
+
+        if (_abierta)
+        {
+            await PosicionarPopupAsync();
+        }
+    }
+
+    private async Task PosicionarPopupAsync()
+    {
+        try
+        {
+            var rect = await JS.InvokeAsync<BoundingClientRect>("arroceraGetRect", _btnCampana);
+            if (rect is not null)
+            {
+                _topPx = Math.Max(8, (int)Math.Round(rect.Bottom + 8));
+                _rightPx = Math.Max(8, (int)Math.Round(rect.ViewportWidth - rect.Right));
+            }
+        }
+        catch
+        {
+            _topPx = 56;
+            _rightPx = 16;
+        }
     }
 
     private void Refrescar()
@@ -102,5 +130,12 @@
     public void Dispose()
     {
         Notificaciones.OnCambio -= Refrescar;
+    }
+
+    private sealed class BoundingClientRect
+    {
+        public double Right { get; set; }
+        public double Bottom { get; set; }
+        public double ViewportWidth { get; set; }
     }
 }
