@@ -3,6 +3,7 @@
 @rendermode InteractiveServer
 
 @attribute [Authorize(Roles = "Administrador, Analista")]
+@using Aplicada1.Core;
 @inject VariedadesService variedadesService
 @inject ToastService toastService
 @inject NavigationManager navigationManager
@@ -94,6 +95,11 @@
             {
                 Variedad = v;
             }
+            else
+            {
+                toastService.ShowError("No se encontró la variedad solicitada.");
+                navigationManager.NavigateTo("/Variedades");
+            }
         });
         result.OnFailure(error =>
         {
@@ -111,22 +117,34 @@
 
         try
         {
-            Variedad.Nombre = Variedad.Nombre.Trim();
-            if (!string.IsNullOrWhiteSpace(Variedad.Codigo))
-                Variedad.Codigo = Variedad.Codigo.Trim();
+            Variedad.Nombre = (Variedad.Nombre ?? string.Empty).Trim();
+            Variedad.Codigo = string.IsNullOrWhiteSpace(Variedad.Codigo)
+                ? null
+                : Variedad.Codigo.Trim();
 
             var resultModificado = await variedadesService.Guardar(Variedad);
 
-            resultModificado.OnSuccess(() =>
+            if (!resultModificado.IsSuccess)
             {
-                toastService.ShowSuccess("Variedad modificada correctamente.");
-                navigationManager.NavigateTo("/Variedades");
-            });
+                var mensaje = !string.IsNullOrWhiteSpace(resultModificado.Error.Description)
+                    ? resultModificado.Error.Description
+                    : "No se pudo modificar la Variedad.";
+                toastService.ShowError(mensaje);
+                return;
+            }
 
-            resultModificado.OnFailure(() =>
+            if (resultModificado is Result<bool> boolResult && !boolResult.Value)
             {
-                toastService.ShowError("No se pudo modificar la Variedad.");
-            });
+                toastService.ShowError("No se detectaron cambios o no se pudo actualizar la variedad.");
+                return;
+            }
+
+            toastService.ShowSuccess("Variedad modificada correctamente.");
+            navigationManager.NavigateTo("/Variedades");
+        }
+        catch (Exception ex)
+        {
+            toastService.ShowError($"Error al modificar la variedad: {ex.InnerException?.Message ?? ex.Message}");
         }
         finally
         {
@@ -145,16 +163,27 @@
         {
             var resultEliminado = await variedadesService.Eliminar(Variedad.VariedadId);
 
-            resultEliminado.OnSuccess(() =>
+            if (!resultEliminado.IsSuccess)
             {
-                toastService.ShowSuccess("Variedad eliminada correctamente.");
-                navigationManager.NavigateTo("/Variedades");
-            });
+                var mensaje = !string.IsNullOrWhiteSpace(resultEliminado.Error.Description)
+                    ? resultEliminado.Error.Description
+                    : "No se pudo eliminar la variedad.";
+                toastService.ShowError(mensaje);
+                return;
+            }
 
-            resultEliminado.OnFailure(() =>
+            if (resultEliminado is Result<bool> boolResult && !boolResult.Value)
             {
                 toastService.ShowError("No se pudo eliminar la variedad.");
-            });
+                return;
+            }
+
+            toastService.ShowSuccess("Variedad eliminada correctamente.");
+            navigationManager.NavigateTo("/Variedades");
+        }
+        catch (Exception ex)
+        {
+            toastService.ShowError($"Error al eliminar la variedad: {ex.InnerException?.Message ?? ex.Message}");
         }
         finally
         {
