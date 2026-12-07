@@ -30,35 +30,44 @@ public class PruebasLaboratorio
     [Required(ErrorMessage = "Este campo es obligatorio.")]
     public DateTime? FechaHoraPrueba { get; set; } = DateTime.Now;
 
+    [Required(ErrorMessage = "Este campo es obligatorio.")]
     [Range(1, double.MaxValue, ErrorMessage = "El valor debe ser mayor que cero.")]
-    public double PesoMuestraInicial { get; set; } = 200;
+    public double? PesoMuestraInicial { get; set; } = 200;
 
     [Range(1, double.MaxValue, ErrorMessage = "El valor debe ser mayor que cero.")]
     public double PesoMuestraFinal { get; set; }
 
+    [Required(ErrorMessage = "Este campo es obligatorio.")]
     [Range(0, 100, ErrorMessage = "El valor debe estar entre 0 y 100.")]
-    public double HumedadInicial { get; set; }
+    public double? HumedadInicial { get; set; }
 
+    [Required(ErrorMessage = "Este campo es obligatorio.")]
     [Range(0, 100, ErrorMessage = "El valor debe estar entre 0 y 100.")]
-    public double HumedadFinal { get; set; }
+    public double? HumedadFinal { get; set; }
 
+    [Required(ErrorMessage = "Este campo es obligatorio.")]
     [Range(0, double.MaxValue, ErrorMessage = "El valor no puede ser negativo.")]
-    public double PesoSeco { get; set; }
+    public double? PesoSeco { get; set; }
 
+    [Required(ErrorMessage = "Este campo es obligatorio.")]
     [Range(0, 100, ErrorMessage = "El valor debe estar entre 0 y 100.")]
-    public double PorcentajeSeco { get; set; }
+    public double? PorcentajeSeco { get; set; }
 
+    [Required(ErrorMessage = "Este campo es obligatorio.")]
     [Range(0, 100, ErrorMessage = "El valor debe estar entre 0 y 100.")]
-    public double Integral { get; set; }
+    public double? Integral { get; set; }
 
+    [Required(ErrorMessage = "Este campo es obligatorio.")]
     [Range(0, 100, ErrorMessage = "El valor debe estar entre 0 y 100.")]
-    public double Natural { get; set; }
+    public double? Natural { get; set; }
 
+    [Required(ErrorMessage = "Este campo es obligatorio.")]
     [Range(0, 100, ErrorMessage = "El valor debe estar entre 0 y 100.")]
-    public double Entero { get; set; }
+    public double? Entero { get; set; }
 
+    [Required(ErrorMessage = "Este campo es obligatorio.")]
     [Range(0, 100, ErrorMessage = "El valor debe estar entre 0 y 100.")]
-    public double Rotura { get; set; }
+    public double? Rotura { get; set; }
 
     [Required(ErrorMessage = "Este campo es obligatorio.")]
     [StringLength(50, ErrorMessage = "El valor no puede exceder los 50 caracteres.")]
@@ -74,4 +83,3 @@ public class PruebasLaboratorio
     [InverseProperty("PruebaLaboratorio")]
     public virtual ICollection<PruebasLaboratorioDetalle> PruebasLaboratorioDetalle { get; set; } = new List<PruebasLaboratorioDetalle>();
 }
-
