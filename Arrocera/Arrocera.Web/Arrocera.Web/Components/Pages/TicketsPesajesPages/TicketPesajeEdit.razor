@@ -32,7 +32,7 @@
                     <div class="col-md-6 mb-3">
                         <label class="form-label"><strong>Cliente</strong></label>
                         <InputSelect class="form-select" @bind-Value="Ticket.ClienteId">
-                            <option value="0" selected disabled>Seleccione un cliente</option>
+                            <option value="0" disabled>Seleccione un cliente</option>
                             @foreach (var cliente in ListaClientes)
                             {
                                 <option value="@cliente.ClienteId">@cliente.Nombre</option>
@@ -44,7 +44,7 @@
                     <div class="col-md-6 mb-3">
                         <label class="form-label"><strong>Variedad de Arroz</strong></label>
                         <InputSelect class="form-select" @bind-Value="Ticket.VariedadId">
-                            <option value="0" selected disabled>Seleccione una variedad</option>
+                            <option value="0" disabled>Seleccione una variedad</option>
                             @foreach (var variedad in ListaVariedades)
                             {
                                 <option value="@variedad.VariedadId">@variedad.Nombre</option>
@@ -164,8 +164,11 @@
 
         try
         {
-            Ticket.NumeroTicket = Ticket.NumeroTicket.Trim();
-            Ticket.Placa = Ticket.Placa.Trim().ToUpper();
+            Ticket.NumeroTicket = (Ticket.NumeroTicket ?? string.Empty).Trim();
+            Ticket.Placa = (Ticket.Placa ?? string.Empty).Trim().ToUpper();
+            Ticket.Variedad = null;
+            Ticket.Cliente = null;
+            Ticket.Usuario = null;
 
             var resultModificado = await ticketsService.Guardar(Ticket);
 
@@ -188,7 +191,10 @@
             }
             else
             {
-                toastService.ShowError("No se pudo modificar el Ticket de pesaje.");
+                var mensajeError = !string.IsNullOrWhiteSpace(resultModificado.Error.Description)
+                    ? resultModificado.Error.Description
+                    : "No se pudo modificar el Ticket de pesaje.";
+                toastService.ShowError(mensajeError);
             }
         }
         finally
@@ -222,7 +228,10 @@
             }
             else
             {
-                toastService.ShowError("No se pudo eliminar el Ticket de pesaje.");
+                var mensajeError = !string.IsNullOrWhiteSpace(resultEliminado.Error.Description)
+                    ? resultEliminado.Error.Description
+                    : "No se pudo eliminar el Ticket de pesaje.";
+                toastService.ShowError(mensajeError);
             }
         }
         finally

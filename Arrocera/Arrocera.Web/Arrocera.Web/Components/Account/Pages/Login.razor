@@ -21,7 +21,7 @@
         inset: 0;
         min-height: 100dvh;
         width: 100vw;
-        background: linear-gradient(135deg, #f4f6fb 0%, #e4e9f4 100%);
+        background: linear-gradient(135deg, rgba(10, 12, 46, 0.55) 0%, rgba(6, 9, 61, 0.45) 100%), url('/lib/imagenes/fondo2.jpg') center / cover no-repeat;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -33,25 +33,21 @@
     .login-card {
         width: 100%;
         max-width: 430px;
-        background: #ffffff;
+        background: rgba(255, 255, 255, 0.96);
         border: 1px solid #cbd5e1;
         border-radius: 16px;
-        box-shadow: 0 12px 32px rgba(6, 9, 61, 0.08);
+        box-shadow: 0 12px 32px rgba(6, 9, 61, 0.18);
         padding: 2.25rem;
+        backdrop-filter: blur(4px);
     }
 
-    .brand-badge {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        background-color: #0A0C2E;
-        color: #ffffff;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 700;
-        font-size: 1.15rem;
-        margin-bottom: 0.85rem;
+    .brand-logo {
+        max-height: 76px;
+        max-width: 240px;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        margin-bottom: 0.75rem;
     }
 
     .btn-arrocera {
@@ -130,9 +126,10 @@
 <div class="login-wrapper">
     <div class="login-card">
         <div class="text-center mb-4">
-            <div class="brand-badge">AD</div>
-            <h1 class="h4 fw-bold mb-1" style="color: #06093D;">Arrocera Duarte SRL</h1>
-            <p class="small mb-0" style="color: #11184A;">Laboratorio de Calidad — Inicia sesión para continuar</p>
+            <img src="/lib/imagenes/ArroceraLogo.png"
+                 alt="Logo Arrocera Duarte SRL"
+                 class="brand-logo d-block mx-auto" />
+            <p class="small mb-2" style="color: #11184A;">Laboratorio de Calidad — Inicia sesión para continuar</p>
         </div>
 
         <StatusMessage Message="@errorMessage" />

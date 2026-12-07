@@ -39,7 +39,6 @@
                         <option value="Categoria">Categoría</option>
                         <option value="Analista">Analista</option>
                         <option value="Estado">Estado</option>
-                        <option value="Fecha">Fecha</option>
                     </InputSelect>
                 </div>
 
@@ -49,8 +48,7 @@
                                @bind="ValorFiltro"
                                @bind:event="oninput"
                                @onkeydown="OnInputKeyDown"
-                               placeholder="Buscar..."
-                               disabled="@(Filtro == "Fecha")" />
+                               placeholder="Buscar..." />
                         <button type="button" class="btn btn-outline-navy bi bi-search" @onclick="Buscar" title="Buscar"></button>
                     </div>
                 </div>
@@ -163,82 +161,114 @@
             return;
         }
 
-        if (Filtro == "Fecha")
+        if (Desde != null && Hasta != null && Desde.Value.Date > Hasta.Value.Date)
         {
-            if (Desde == null && Hasta == null)
-            {
-                toastService.ShowError("Seleccione al menos una fecha (Desde o Hasta).");
-                return;
-            }
-
-            if (Desde != null && Hasta != null && Desde.Value.Date > Hasta.Value.Date)
-            {
-                toastService.ShowError("La fecha 'Desde' no puede ser mayor que la fecha 'Hasta'.");
-                return;
-            }
-
-            var fechaInicio = Desde?.Date;
-            var fechaFinExclusiva = Hasta?.Date.AddDays(1);
-
-            await CargarPruebasAsync(p =>
-                p.FechaHoraPrueba.HasValue &&
-                (!fechaInicio.HasValue || p.FechaHoraPrueba.Value >= fechaInicio.Value) &&
-                (!fechaFinExclusiva.HasValue || p.FechaHoraPrueba.Value < fechaFinExclusiva.Value));
+            toastService.ShowError("La fecha 'Desde' no puede ser mayor que la fecha 'Hasta'.");
+            return;
         }
-        else
+
+        var tieneFecha = Desde != null || Hasta != null;
+        var tieneTexto = !string.IsNullOrWhiteSpace(ValorFiltro);
+        var tieneFiltroCampo = !string.IsNullOrWhiteSpace(Filtro);
+
+        if (!tieneFecha && !tieneTexto && !tieneFiltroCampo)
         {
-            if (string.IsNullOrWhiteSpace(ValorFiltro))
-            {
-                toastService.ShowError("Ingrese un término de búsqueda para filtrar.");
-                return;
-            }
+            toastService.ShowError("Seleccione un filtro o ingrese fechas para buscar.");
+            return;
+        }
 
-            if (string.IsNullOrWhiteSpace(Filtro))
-            {
-                toastService.ShowError("Debe seleccionar un filtro de búsqueda.");
-                return;
-            }
+        if (tieneFiltroCampo && !tieneTexto && !tieneFecha)
+        {
+            toastService.ShowError("Ingrese un término de búsqueda para filtrar.");
+            return;
+        }
 
+        System.Linq.Expressions.Expression<Func<PruebasLaboratorio, bool>>? predicadoCampo = null;
+
+        if (tieneFiltroCampo && tieneTexto)
+        {
             var termino = ValorFiltro.Trim();
             var terminoLower = termino.ToLower();
 
-            if (Filtro == "Id")
+            predicadoCampo = Filtro switch
             {
-                await CargarPruebasAsync(p => p.PruebaLaboratorioId.ToString().Contains(termino));
-            }
-            else if (Filtro == "Ticket")
-            {
-                await CargarPruebasAsync(p =>
+                "Id" => p => p.PruebaLaboratorioId.ToString().Contains(termino),
+                "Ticket" => p =>
                     (p.TicketPesaje != null && p.TicketPesaje.NumeroTicket.ToLower().Contains(terminoLower)) ||
-                    p.TicketPesajeId.ToString().Contains(termino));
-            }
-            else if (Filtro == "Categoria")
-            {
-                await CargarPruebasAsync(p =>
-                    p.CategoriaArroz != null && p.CategoriaArroz.Nombre.ToLower().Contains(terminoLower));
-            }
-            else if (Filtro == "Analista")
-            {
-                await CargarPruebasAsync(p =>
+                    p.TicketPesajeId.ToString().Contains(termino),
+                "Categoria" => p =>
+                    p.CategoriaArroz != null && p.CategoriaArroz.Nombre.ToLower().Contains(terminoLower),
+                "Analista" => p =>
                     p.Analista != null &&
                     ((p.Analista.NombreCompleto != null && p.Analista.NombreCompleto.ToLower().Contains(terminoLower)) ||
-                     (p.Analista.Email != null && p.Analista.Email.ToLower().Contains(terminoLower))));
-            }
-            else if (Filtro == "Estado")
-            {
-                await CargarPruebasAsync(p => p.Estado.ToLower().Contains(terminoLower));
-            }
-            else
+                     (p.Analista.Email != null && p.Analista.Email.ToLower().Contains(terminoLower))),
+                "Estado" => p => p.Estado.ToLower().Contains(terminoLower),
+                _ => null
+            };
+
+            if (predicadoCampo is null)
             {
                 toastService.ShowError("Debe seleccionar un filtro de búsqueda válido.");
                 return;
             }
         }
 
+        System.Linq.Expressions.Expression<Func<PruebasLaboratorio, bool>>? predicadoFecha = null;
+
+        if (tieneFecha)
+        {
+            var fechaInicio = Desde?.Date;
+            var fechaFinExclusiva = Hasta?.Date.AddDays(1);
+
+            predicadoFecha = p =>
+                p.FechaHoraPrueba.HasValue &&
+                (!fechaInicio.HasValue || p.FechaHoraPrueba.Value >= fechaInicio.Value) &&
+                (!fechaFinExclusiva.HasValue || p.FechaHoraPrueba.Value < fechaFinExclusiva.Value);
+        }
+
+        System.Linq.Expressions.Expression<Func<PruebasLaboratorio, bool>> predicadoFinal = p => true;
+
+        if (predicadoCampo is not null && predicadoFecha is not null)
+        {
+            var parametro = System.Linq.Expressions.Expression.Parameter(typeof(PruebasLaboratorio), "p");
+            var izquierda = ReemplazarParametro(predicadoCampo.Body, predicadoCampo.Parameters[0], parametro);
+            var derecha = ReemplazarParametro(predicadoFecha.Body, predicadoFecha.Parameters[0], parametro);
+            predicadoFinal = System.Linq.Expressions.Expression.Lambda<Func<PruebasLaboratorio, bool>>(
+                System.Linq.Expressions.Expression.AndAlso(izquierda, derecha),
+                parametro);
+        }
+        else if (predicadoCampo is not null)
+        {
+            predicadoFinal = predicadoCampo;
+        }
+        else if (predicadoFecha is not null)
+        {
+            predicadoFinal = predicadoFecha;
+        }
+
+        await CargarPruebasAsync(predicadoFinal);
+
         if (ListaPruebas.Count == 0)
         {
             toastService.ShowError("No se encontraron pruebas de laboratorio con los criterios indicados.");
         }
+    }
+
+    private static System.Linq.Expressions.Expression ReemplazarParametro(
+        System.Linq.Expressions.Expression cuerpo,
+        System.Linq.Expressions.ParameterExpression origen,
+        System.Linq.Expressions.ParameterExpression destino)
+    {
+        return new ParametroReemplazador(origen, destino).Visit(cuerpo);
+    }
+
+    private sealed class ParametroReemplazador(
+        System.Linq.Expressions.ParameterExpression origen,
+        System.Linq.Expressions.ParameterExpression destino)
+        : System.Linq.Expressions.ExpressionVisitor
+    {
+        protected override System.Linq.Expressions.Expression VisitParameter(System.Linq.Expressions.ParameterExpression node)
+            => node == origen ? destino : base.VisitParameter(node);
     }
 
     private async Task CargarPruebasAsync(System.Linq.Expressions.Expression<Func<PruebasLaboratorio, bool>> predicado)
