@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Arrocera.Test.Services;
 
-public class ClientesServiceSinHelpersTests
+public class ClientesServiceTests
 {
     private sealed class SimpleDbContextFactory(DbContextOptions<ApplicationDbContext> options)
         : IDbContextFactory<ApplicationDbContext>
