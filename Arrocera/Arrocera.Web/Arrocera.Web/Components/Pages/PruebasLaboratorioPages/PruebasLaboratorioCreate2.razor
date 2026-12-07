@@ -78,7 +78,7 @@
                             <label class="form-label"><strong>Peso seco (g)</strong></label>
                             <InputNumber class="form-control"
                                          Value="@prueba.PesoSeco"
-                                         ValueChanged="@((double val) => OnPesoSecoChanged(val))"
+                                         ValueChanged="@((double? val) => OnPesoSecoChanged(val))"
                                          ValueExpression="@(() => prueba.PesoSeco)"
                                          step="0.01" />
                             <ValidationMessage For="@(() => prueba.PesoSeco)" />
@@ -88,7 +88,7 @@
                             <label class="form-label"><strong>Porcentaje seco (%)</strong></label>
                             <input type="text"
                                    class="form-control readonly-box fw-bold"
-                                   value="@prueba.PorcentajeSeco.ToString("0.00")"
+                                   value="@((prueba.PorcentajeSeco ?? 0).ToString("0.00"))"
                                    readonly />
                         </div>
                     </div>
@@ -114,7 +114,7 @@
                             <label class="form-label"><strong>Entero (%)</strong></label>
                             <InputNumber class="form-control"
                                          Value="@prueba.Entero"
-                                         ValueChanged="@((double val) => OnEnteroChanged(val))"
+                                         ValueChanged="@((double? val) => OnEnteroChanged(val))"
                                          ValueExpression="@(() => prueba.Entero)"
                                          step="0.01" />
                             <ValidationMessage For="@(() => prueba.Entero)" />
@@ -124,7 +124,7 @@
                             <label class="form-label"><strong>Rotura (%)</strong></label>
                             <InputNumber class="form-control"
                                          Value="@prueba.Rotura"
-                                         ValueChanged="@((double val) => OnRoturaChanged(val))"
+                                         ValueChanged="@((double? val) => OnRoturaChanged(val))"
                                          ValueExpression="@(() => prueba.Rotura)"
                                          step="0.01" />
                             <ValidationMessage For="@(() => prueba.Rotura)" />
@@ -329,40 +329,45 @@
         });
     }
 
-    private void OnPesoSecoChanged(double pesoSeco)
+    private void OnPesoSecoChanged(double? pesoSeco)
     {
-        prueba.PesoSeco = Math.Max(0, pesoSeco);
-        prueba.PorcentajeSeco = Math.Round((prueba.PesoSeco / MuestraInicialFija) * 100.0, 2);
+        var seco = Math.Max(0, pesoSeco ?? 0);
+        prueba.PesoSeco = seco;
+        prueba.PorcentajeSeco = Math.Round((seco / MuestraInicialFija) * 100.0, 2);
     }
 
-    private void OnEnteroChanged(double entero)
+    private void OnEnteroChanged(double? entero)
     {
-        prueba.Entero = Math.Max(0, entero);
+        prueba.Entero = Math.Max(0, entero ?? 0);
         RecalcularPesoMuestraFinal();
     }
 
-    private void OnRoturaChanged(double rotura)
+    private void OnRoturaChanged(double? rotura)
     {
-        prueba.Rotura = Math.Max(0, rotura);
+        prueba.Rotura = Math.Max(0, rotura ?? 0);
         RecalcularPesoMuestraFinal();
     }
 
     private void RecalcularPesoMuestraFinal()
     {
-        prueba.PesoMuestraFinal = Math.Round(prueba.Entero + (prueba.Rotura / 3.0), 2);
+        var entero = prueba.Entero ?? 0;
+        var rotura = prueba.Rotura ?? 0;
+        prueba.PesoMuestraFinal = Math.Round(entero + (rotura / 3.0), 2);
     }
 
     private void CalcularCategoriaPorRotura()
     {
         avisoCategoria = null;
+        var roturaActual = prueba.Rotura ?? 0;
 
         var coincidencia = categoriasDisponibles.FirstOrDefault(c =>
-            prueba.Rotura >= c.PartiduraMinima && prueba.Rotura <= c.PartiduraMaxima);
+            roturaActual >= (c.PartiduraMinima ?? double.MinValue) &&
+            roturaActual <= (c.PartiduraMaxima ?? double.MaxValue));
 
         if (coincidencia is null)
         {
             prueba.CategoriaArrozId = 0;
-            avisoCategoria = $"No hay categoría para esa rotura ({prueba.Rotura:0.##}%): inserte o configure una categoría que cubra ese rango.";
+            avisoCategoria = $"No hay categoría para esa rotura ({roturaActual:0.##}%): inserte o configure una categoría que cubra ese rango.";
             return;
         }
 
@@ -487,9 +492,10 @@
                 var categoriaNombre = categoriasDisponibles
                     .FirstOrDefault(c => c.CategoriaArrozId == prueba.CategoriaArrozId)?.Nombre;
 
+                var roturaActual = prueba.Rotura ?? 0;
                 var detalleNotificacion = string.IsNullOrWhiteSpace(categoriaNombre)
-                    ? $"Ticket #{nroTicket} — Rotura: {prueba.Rotura:0.##}%"
-                    : $"Ticket #{nroTicket} — {categoriaNombre} (Rotura: {prueba.Rotura:0.##}%)";
+                    ? $"Ticket #{nroTicket} — Rotura: {roturaActual:0.##}%"
+                    : $"Ticket #{nroTicket} — {categoriaNombre} (Rotura: {roturaActual:0.##}%)";
 
                 await Notificaciones.EnviarCambioAsync(
                     "Prueba de laboratorio",

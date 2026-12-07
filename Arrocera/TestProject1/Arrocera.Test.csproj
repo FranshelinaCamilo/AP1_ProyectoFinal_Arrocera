@@ -16,6 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Arrocera.Services\Arrocera.Services.csproj" />
     <ProjectReference Include="..\Arrocera.Web\Arrocera.Web\Arrocera.Web.csproj" />
   </ItemGroup>
 

@@ -17,7 +17,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261129230029_CambiosPruebas";
+    public override string LastMigrationId => "20261207181149_CambioPruebasLaboratorio";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -28,7 +28,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
         SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-        modelBuilder.Entity("Arrocera.Web.Data.ApplicationUser", b =>
+        modelBuilder.Entity("Arrocera.Data.Data.ApplicationUser", b =>
             {
                 b.Property<string>("Id")
                     .HasColumnType("nvarchar(450)");
@@ -111,7 +111,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUsers");
             });
 
-        modelBuilder.Entity("Arrocera.Web.Models.CategoriasArroz", b =>
+        modelBuilder.Entity("Arrocera.Data.Models.CategoriasArroz", b =>
             {
                 var categoriaArrozId = b.Property<int>("CategoriaArrozId")
                     .ValueGeneratedOnAdd()
@@ -141,7 +141,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("CategoriasArroz");
             });
 
-        modelBuilder.Entity("Arrocera.Web.Models.Clientes", b =>
+        modelBuilder.Entity("Arrocera.Data.Models.Clientes", b =>
             {
                 var clienteId = b.Property<int>("ClienteId")
                     .ValueGeneratedOnAdd()
@@ -178,7 +178,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Clientes");
             });
 
-        modelBuilder.Entity("Arrocera.Web.Models.Observaciones", b =>
+        modelBuilder.Entity("Arrocera.Data.Models.Observaciones", b =>
             {
                 var observacionId = b.Property<int>("ObservacionId")
                     .ValueGeneratedOnAdd()
@@ -210,7 +210,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Observaciones");
             });
 
-        modelBuilder.Entity("Arrocera.Web.Models.PruebasLaboratorio", b =>
+        modelBuilder.Entity("Arrocera.Data.Models.PruebasLaboratorio", b =>
             {
                 var pruebaLaboratorioId = b.Property<int>("PruebaLaboratorioId")
                     .ValueGeneratedOnAdd()
@@ -287,7 +287,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("PruebasLaboratorio");
             });
 
-        modelBuilder.Entity("Arrocera.Web.Models.PruebasLaboratorioDetalle", b =>
+        modelBuilder.Entity("Arrocera.Data.Models.PruebasLaboratorioDetalle", b =>
             {
                 var id = b.Property<int>("Id")
                     .ValueGeneratedOnAdd()
@@ -316,7 +316,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("PruebasLaboratorioDetalle");
             });
 
-        modelBuilder.Entity("Arrocera.Web.Models.TicketsPesaje", b =>
+        modelBuilder.Entity("Arrocera.Data.Models.TicketsPesaje", b =>
             {
                 var ticketPesajeId = b.Property<int>("TicketPesajeId")
                     .ValueGeneratedOnAdd()
@@ -375,7 +375,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("TicketsPesaje");
             });
 
-        modelBuilder.Entity("Arrocera.Web.Models.Variedades", b =>
+        modelBuilder.Entity("Arrocera.Data.Models.Variedades", b =>
             {
                 var variedadId = b.Property<int>("VariedadId")
                     .ValueGeneratedOnAdd()
@@ -387,6 +387,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bit");
 
                 b.Property<string>("Codigo")
+                    .IsRequired()
                     .HasMaxLength(50)
                     .HasColumnType("nvarchar(50)");
 
@@ -591,21 +592,21 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("AspNetUserTokens");
             });
 
-        modelBuilder.Entity("Arrocera.Web.Models.PruebasLaboratorio", b =>
+        modelBuilder.Entity("Arrocera.Data.Models.PruebasLaboratorio", b =>
             {
-                b.HasOne("Arrocera.Web.Data.ApplicationUser", "Analista")
+                b.HasOne("Arrocera.Data.Data.ApplicationUser", "Analista")
                     .WithMany()
                     .HasForeignKey("AnalistaId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("Arrocera.Web.Models.CategoriasArroz", "CategoriaArroz")
+                b.HasOne("Arrocera.Data.Models.CategoriasArroz", "CategoriaArroz")
                     .WithMany()
                     .HasForeignKey("CategoriaArrozId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("Arrocera.Web.Models.TicketsPesaje", "TicketPesaje")
+                b.HasOne("Arrocera.Data.Models.TicketsPesaje", "TicketPesaje")
                     .WithMany()
                     .HasForeignKey("TicketPesajeId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -618,15 +619,15 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("TicketPesaje");
             });
 
-        modelBuilder.Entity("Arrocera.Web.Models.PruebasLaboratorioDetalle", b =>
+        modelBuilder.Entity("Arrocera.Data.Models.PruebasLaboratorioDetalle", b =>
             {
-                b.HasOne("Arrocera.Web.Models.Observaciones", "Observacion")
+                b.HasOne("Arrocera.Data.Models.Observaciones", "Observacion")
                     .WithMany()
                     .HasForeignKey("ObservacionId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("Arrocera.Web.Models.PruebasLaboratorio", "PruebaLaboratorio")
+                b.HasOne("Arrocera.Data.Models.PruebasLaboratorio", "PruebaLaboratorio")
                     .WithMany("PruebasLaboratorioDetalle")
                     .HasForeignKey("PruebaLaboratorioId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -637,21 +638,21 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("PruebaLaboratorio");
             });
 
-        modelBuilder.Entity("Arrocera.Web.Models.TicketsPesaje", b =>
+        modelBuilder.Entity("Arrocera.Data.Models.TicketsPesaje", b =>
             {
-                b.HasOne("Arrocera.Web.Models.Clientes", "Cliente")
+                b.HasOne("Arrocera.Data.Models.Clientes", "Cliente")
                     .WithMany()
                     .HasForeignKey("ClienteId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("Arrocera.Web.Data.ApplicationUser", "Usuario")
+                b.HasOne("Arrocera.Data.Data.ApplicationUser", "Usuario")
                     .WithMany()
                     .HasForeignKey("UsuarioId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("Arrocera.Web.Models.Variedades", "Variedad")
+                b.HasOne("Arrocera.Data.Models.Variedades", "Variedad")
                     .WithMany()
                     .HasForeignKey("VariedadId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -675,7 +676,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
             {
-                b.HasOne("Arrocera.Web.Data.ApplicationUser", null)
+                b.HasOne("Arrocera.Data.Data.ApplicationUser", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -684,7 +685,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
             {
-                b.HasOne("Arrocera.Web.Data.ApplicationUser", null)
+                b.HasOne("Arrocera.Data.Data.ApplicationUser", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -693,7 +694,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserPasskey<string>", b =>
             {
-                b.HasOne("Arrocera.Web.Data.ApplicationUser", null)
+                b.HasOne("Arrocera.Data.Data.ApplicationUser", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -708,7 +709,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
-                b.HasOne("Arrocera.Web.Data.ApplicationUser", null)
+                b.HasOne("Arrocera.Data.Data.ApplicationUser", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -717,14 +718,14 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
             {
-                b.HasOne("Arrocera.Web.Data.ApplicationUser", null)
+                b.HasOne("Arrocera.Data.Data.ApplicationUser", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
             });
 
-        modelBuilder.Entity("Arrocera.Web.Models.PruebasLaboratorio", b =>
+        modelBuilder.Entity("Arrocera.Data.Models.PruebasLaboratorio", b =>
             {
                 b.Navigation("PruebasLaboratorioDetalle");
             });

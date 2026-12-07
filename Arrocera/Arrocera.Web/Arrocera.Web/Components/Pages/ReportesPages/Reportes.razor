@@ -432,18 +432,25 @@
                 }
                 else
                 {
-                    _todasLasFilas = res.Value.Select(p => new FilaReporte(
-                        Codigo: $"LAB-{p.PruebaLaboratorioId}",
-                        Fecha: p.FechaHoraPrueba ?? p.CreatedAt,
-                        Referencia: p.TicketPesaje != null && !string.IsNullOrWhiteSpace(p.TicketPesaje.NumeroTicket)
-                            ? $"Ticket {p.TicketPesaje.NumeroTicket}"
-                            : $"Ticket #{p.TicketPesajeId}",
-                        Detalle: $"{p.Color} — {p.Estado}",
-                        Estado: p.Estado,
-                        ValorNumericoPrincipal: p.PorcentajeSeco,
-                        ValorPrincipal: $"{p.PorcentajeSeco:N2}% Seco",
-                        ValorSecundario: $"Entero: {p.Entero:N1}% / Rotura: {p.Rotura:N1}%"
-                    )).ToList();
+                    _todasLasFilas = res.Value.Select(p =>
+                    {
+                        var porcentajeSeco = p.PorcentajeSeco ?? 0;
+                        var entero = p.Entero ?? 0;
+                        var rotura = p.Rotura ?? 0;
+
+                        return new FilaReporte(
+                            Codigo: $"LAB-{p.PruebaLaboratorioId}",
+                            Fecha: p.FechaHoraPrueba ?? p.CreatedAt,
+                            Referencia: p.TicketPesaje != null && !string.IsNullOrWhiteSpace(p.TicketPesaje.NumeroTicket)
+                                ? $"Ticket {p.TicketPesaje.NumeroTicket}"
+                                : $"Ticket #{p.TicketPesajeId}",
+                            Detalle: $"{p.Color} — {p.Estado}",
+                            Estado: p.Estado,
+                            ValorNumericoPrincipal: porcentajeSeco,
+                            ValorPrincipal: $"{porcentajeSeco:N2}% Seco",
+                            ValorSecundario: $"Entero: {entero:N1}% / Rotura: {rotura:N1}%"
+                        );
+                    }).ToList();
                 }
             }
         }
