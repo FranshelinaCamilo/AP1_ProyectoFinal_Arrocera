@@ -1,4 +1,4 @@
-# Arrocera.Web — Mini Manual y Guía de Revisión
+# Arrocera.Web — Manual de Uso 
 
 ## ¿Qué hace el proyecto?
 
